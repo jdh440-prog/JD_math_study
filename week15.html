@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 15 · 수리최적화 | 수학·R·강건최적화 통합 교재</title>
+<style>
+:root{--bg:#f4f6fa;--paper:#fff;--ink:#172538;--muted:#64748b;--line:#dce3eb;--accent:#12685e;--blue:#244f87;--amber:#b45309;--purple:#5b21b6;--crimson:#991b1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 system-ui,'Malgun Gothic',sans-serif}
+header{background:#142d45;color:white;padding:36px max(24px,calc((100vw - 1280px)/2))}
+header h1{font-size:clamp(24px,3.6vw,36px);line-height:1.35;margin:8px 0}
+header p{margin:0;color:#c9d9e6}
+.topbar{background:#0f2234;border-bottom:1px solid #243f59;padding:10px max(24px,calc((100vw - 1280px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.topbar a{color:#9fd3c7;text-decoration:none;font-weight:600}
+.topbar a:hover{text-decoration:underline}
+.layout{max-width:1300px;margin:24px auto;display:grid;grid-template-columns:275px minmax(0,1fr);gap:24px;padding:0 20px}
+nav{position:sticky;top:16px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;max-height:90vh;overflow:auto}
+nav a{display:block;color:var(--blue);text-decoration:none;padding:5px 0;font-size:14px;line-height:1.45}
+nav a:hover{text-decoration:underline}
+main{min-width:0}
+section.lesson,.overview{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(22px,3.5vw,40px);margin-bottom:26px}
+h2{font-size:25px;line-height:1.4;border-bottom:2px solid var(--accent);padding-bottom:10px;margin-top:6px}
+h3{font-size:20px;margin-top:30px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px}
+h4{font-size:16px;margin:16px 0 6px;color:#1e293b}
+p{margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{background:#edf3f7}
+pre{background:#152638;color:#e5eef8;overflow:auto;padding:18px;border-radius:8px;font:14px/1.65 Consolas,monospace;margin:10px 0}
+code{font-family:Consolas,monospace}
+p code,td code,li code{background:#eaf0f5;padding:2px 5px;border-radius:3px}
+.formula{background:#f0f6f5;padding:14px 18px;border-left:4px solid var(--accent);font-family:Cambria,'Times New Roman',serif;font-size:18px;overflow:auto;white-space:pre-wrap;margin:10px 0}
+.note{border-left:4px solid var(--blue);background:#edf3fb;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.proof-box{border-left:4px solid var(--accent);background:#f3faf8;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.theory-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:15px 18px;margin:10px 0}
+.code-guide{background:#f5f3ff;border-left:4px solid var(--purple);padding:13px 16px;border-radius:0 8px 8px 0;margin-top:12px;font-size:14.5px}
+.code-guide ul{margin:6px 0 0;padding-left:20px}
+.meta{color:var(--muted);font-size:13px;letter-spacing:.04em}
+.pill{display:inline-block;border:1px solid var(--line);background:#f8fafc;border-radius:20px;padding:3px 12px;font-size:13px;margin:4px 6px 4px 0}
+.pill-grad{background:#eef2ff;border-color:#c7d2fe;color:#3730a3;font-weight:600}
+details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0;background:#fcfdfe}
+summary{cursor:pointer;font-weight:600;color:var(--blue)}
+button{cursor:pointer;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;color:var(--blue)}
+button:hover{background:#f1f5f9}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;align-items:center}
+.filter-bar button.active{background:var(--blue);color:white;border-color:var(--blue);font-weight:600}
+.codebar{display:flex;justify-content:flex-end;margin-bottom:-6px}
+.exercise{border:1px solid #e2e8f0;background:#fffbeb;border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.exercise-grad{border:1px solid #fecaca;background:#fef2f2;border-left:4px solid var(--crimson);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.ex-badge{display:inline-block;font-size:12px;font-weight:700;color:var(--amber);text-transform:uppercase;margin-bottom:4px}
+.ex-badge-grad{display:inline-block;font-size:12px;font-weight:700;color:var(--crimson);text-transform:uppercase;margin-bottom:4px}
+textarea{width:100%;min-height:95px;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit}
+svg{max-width:100%;height:auto;display:block;margin:16px auto}
+.lesson-footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.lesson-footer a{color:var(--blue);text-decoration:none;font-weight:600}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+.hidden-cat{display:none !important}
+@media(max-width:820px){.layout{display:block;padding:0 12px}nav{position:static;margin-bottom:16px;max-height:none}header{padding:24px 16px}table{display:block;overflow:auto}}
+@media print{body{background:white;font-size:11pt}.topbar,nav,button,textarea,.no-print,.filter-bar{display:none !important}.layout{display:block;margin:0;padding:0}section.lesson,.overview{border:0;padding:0;margin:0}section.lesson{break-before:page}pre{white-space:pre-wrap;background:#f5f5f5;color:black;border:1px solid #ccc}}
+</style>
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+</head>
+<body>
+<div class="topbar no-print">
+  <div><a href="index.html">🏠 전체 24주 커리큘럼 메인</a> &nbsp;|&nbsp; <span style="color:#e2e8f0">Week 15 / 24 · 수리최적화</span></div>
+  <div><a href="week14.html">← Week 14</a> &nbsp;·&nbsp; <a href="week16.html">Week 16 →</a></div>
+</div>
+<header>
+  <div class="meta" style="color:#a9c7d7">STAGE V · 고전 수리최적화 및 쌍대성 이론 (Mathematical Programming & KKT Duality) · WEEK 15</div>
+  <h1>Week 15 · 수리최적화 · Lesson 141–150 (10시간)</h1>
+  <p>이론·증명 심화 → 기초·심화 연습문제 → R 수치검증의 3단계 대학원 진학 대비 학습 모듈</p>
+</header>
+
+<div class="layout">
+  <nav>
+    <strong>Week 15 회차 목차</strong>
+    <div style="margin-top:8px">
+      <a href="#week-top">주차 개요 및 학습표</a>
+      <a href="#lesson141">141. 이차계획법 QP</a>
+<a href="#lesson142">142. 포트폴리오 분산의 이차형식</a>
+<a href="#lesson143">143. 비선형계획법 NLP</a>
+<a href="#lesson144">144. 무제약 수치최적화</a>
+<a href="#lesson145">145. Gradient 기반 탐색</a>
+<a href="#lesson146">146. 등식 제약과 Lagrangian</a>
+<a href="#lesson147">147. 라그랑주 승수의 경제적 의미</a>
+<a href="#lesson148">148. 부등식 제약과 부호 규약</a>
+<a href="#lesson149">149. R quadprog 및 optim 민감도 실습</a>
+<a href="#lesson150">150. 주간 종합평가</a>
+    </div>
+    <hr>
+    <button onclick="window.print()" style="width:100%;margin-bottom:6px">인쇄 / PDF 저장</button>
+    <a href="index.html" style="font-size:13px;margin-top:6px">← 전체 24주 목록으로</a>
+  </nav>
+
+  <main>
+    <section class="overview" id="week-top">
+      <div class="meta">WEEK 15 OVERVIEW · GRADUATE PREP EDITION</div>
+      <h2>Week 15 학습 안내 (수리최적화)</h2>
+      <p><strong>[이론적 엄밀성]</strong> 선형계획법(LP)의 다면체 기하학(극점·기본가능해), 이차계획법(QP), 비선형계획법(NLP), Lagrangian 승수법, KKT(Karush–Kuhn–Tucker) 4대 조건 및 LP 약·강 쌍대성 정리를 엄밀하게 다룹니다.</p>
+      <p><strong>[수리최적화 연결]</strong> 최적성 인증서(Optimality Certificate)로서의 쌍대성 간극(Duality Gap = 0)과 잠재가격(Shadow Price) 해석은 이후 볼록최적화와 강건최적화 대응식(Robust Counterpart) 유도의 직접적인 변환 엔진이 됩니다.</p>
+      <div class="filter-bar no-print">
+        <strong style="font-size:13px;color:#334155">학습 영역 필터:</strong>
+        <button type="button" class="filter-btn active" data-filter="all">전체 보기 (이론+문제+코딩)</button>
+        <button type="button" class="filter-btn" data-filter="theory">📘 이론 정리만</button>
+        <button type="button" class="filter-btn" data-filter="practice">✍️ 연습문제만</button>
+        <button type="button" class="filter-btn" data-filter="coding">💻 R 코딩만</button>
+      </div>
+      <table>
+        <thead><tr><th>회차</th><th>강의 주제</th><th>시간</th><th>상태</th></tr></thead>
+        <tbody><tr><td>141</td><td><a href="#lesson141">이차계획법 QP</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>142</td><td><a href="#lesson142">포트폴리오 분산의 이차형식</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>143</td><td><a href="#lesson143">비선형계획법 NLP</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>144</td><td><a href="#lesson144">무제약 수치최적화</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>145</td><td><a href="#lesson145">Gradient 기반 탐색</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>146</td><td><a href="#lesson146">등식 제약과 Lagrangian</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>147</td><td><a href="#lesson147">라그랑주 승수의 경제적 의미</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>148</td><td><a href="#lesson148">부등식 제약과 부호 규약</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>149</td><td><a href="#lesson149">R quadprog 및 optim 민감도 실습</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>150</td><td><a href="#lesson150">주간 종합평가</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="lesson" id="lesson141" data-title="141. 이차계획법 QP">
+  <div class="meta">WEEK 15 · LESSON 141 · 60분 · 수리최적화 · STAGE V · 고전 수리최적화 및 쌍대성 이론 (Mathematical Programming & KKT Duality)</div>
+  <h2>141. 이차계획법 QP</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>QP는 목적함수 0.5xᵀQx+cᵀx와 선형 제약으로 구성된다. Q PSD이면 볼록 최소화, PD이면 엄격볼록이다.</p>
+      <p>선형계획법(LP)의 다면체 기하학(극점·기본가능해), 이차계획법(QP), 비선형계획법(NLP), Lagrangian 승수법, KKT(Karush–Kuhn–Tucker) 4대 조건 및 LP 약·강 쌍대성 정리를 엄밀하게 다룹니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> LP 약한 쌍대성($c^\top x \le b^\top y$) 대수적 증명, 상보적 여유조건(Complementary Slackness)의 경제적·기하학적 의미, 그리고 제약자격조건(CQ) 위반 시 KKT 승수가 존재하지 않는 반례를 증명합니다. 본 회차의 주제인 <strong>이차계획법 QP</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (수리최적화):</strong> 최적성 인증서(Optimality Certificate)로서의 쌍대성 간극(Duality Gap = 0)과 잠재가격(Shadow Price) 해석은 이후 볼록최적화와 강건최적화 대응식(Robust Counterpart) 유도의 직접적인 변환 엔진이 됩니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">min x²-4x+5는 (x-2)²+1로 정리되어 x=2, 값 1. Q=2,c=-4이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>min 2x²-8x+3의 Q,c와 해는?</p>
+      <details><summary>정답·풀이 확인</summary><p>Q=4,c=-8, x=2, 값 -5.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[이차계획법 QP]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>f&lt;-function(x)x^2-4*x+5;
+optimize(f,c(-5,5));
+curve(f,-2,5)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> Primal 문제와 Dual 문제를 독립된 LP/QP 솔버(`lpSolve`, `quadprog`)로 각각 풀이한 뒤, Duality Gap 및 KKT 잔차($\|\nabla_x L\|_\infty$, $|\lambda_i g_i|$)가 허용오차($10^{-8}$) 이내임을 교차 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="141" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="141">메모 저장</button> <button type="button" data-copy="141">메모 복사</button> <span data-status="141" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson142">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson142" data-title="142. 포트폴리오 분산의 이차형식">
+  <div class="meta">WEEK 15 · LESSON 142 · 60분 · 수리최적화 · STAGE V · 고전 수리최적화 및 쌍대성 이론 (Mathematical Programming & KKT Duality)</div>
+  <h2>142. 포트폴리오 분산의 이차형식</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>포트폴리오 분산은 wᵀΣw이다. 예산 제약 1ᵀw=1과 공매도 제약 w≥0은 선형이다. Σ PSD이면 분산 최소화는 볼록 QP이다.</p>
+      <p>선형계획법(LP)의 다면체 기하학(극점·기본가능해), 이차계획법(QP), 비선형계획법(NLP), Lagrangian 승수법, KKT(Karush–Kuhn–Tucker) 4대 조건 및 LP 약·강 쌍대성 정리를 엄밀하게 다룹니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> LP 약한 쌍대성($c^\top x \le b^\top y$) 대수적 증명, 상보적 여유조건(Complementary Slackness)의 경제적·기하학적 의미, 그리고 제약자격조건(CQ) 위반 시 KKT 승수가 존재하지 않는 반례를 증명합니다. 본 회차의 주제인 <strong>포트폴리오 분산의 이차형식</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (수리최적화):</strong> 최적성 인증서(Optimality Certificate)로서의 쌍대성 간극(Duality Gap = 0)과 잠재가격(Shadow Price) 해석은 이후 볼록최적화와 강건최적화 대응식(Robust Counterpart) 유도의 직접적인 변환 엔진이 됩니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">독립 두 자산 σ₁²=.04,σ₂²=.01에서 w₁=a이면 분산 .04a²+.01(1-a)². 미분 0.1a-.02=0 → a=.2.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>최소분산 비중과 분산을 구하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>(.2,.8), 분산 .008.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[포트폴리오 분산의 이차형식]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>f&lt;-function(a).04*a^2+.01*(1-a)^2;
+optimize(f,c(0,1));
+curve(f,0,1)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> Primal 문제와 Dual 문제를 독립된 LP/QP 솔버(`lpSolve`, `quadprog`)로 각각 풀이한 뒤, Duality Gap 및 KKT 잔차($\|\nabla_x L\|_\infty$, $|\lambda_i g_i|$)가 허용오차($10^{-8}$) 이내임을 교차 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="142" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="142">메모 저장</button> <button type="button" data-copy="142">메모 복사</button> <span data-status="142" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson141">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson143">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson143" data-title="143. 비선형계획법 NLP">
+  <div class="meta">WEEK 15 · LESSON 143 · 60분 · 수리최적화 · STAGE V · 고전 수리최적화 및 쌍대성 이론 (Mathematical Programming & KKT Duality)</div>
+  <h2>143. 비선형계획법 NLP</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>NLP는 목적함수 또는 제약에 비선형성이 존재하는 문제이다. 볼록성에 따라 전역 최적 보장 여부가 달라진다. 수치 solver 결과는 초기값에 민감할 수 있다.</p>
+      <p>선형계획법(LP)의 다면체 기하학(극점·기본가능해), 이차계획법(QP), 비선형계획법(NLP), Lagrangian 승수법, KKT(Karush–Kuhn–Tucker) 4대 조건 및 LP 약·강 쌍대성 정리를 엄밀하게 다룹니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> LP 약한 쌍대성($c^\top x \le b^\top y$) 대수적 증명, 상보적 여유조건(Complementary Slackness)의 경제적·기하학적 의미, 그리고 제약자격조건(CQ) 위반 시 KKT 승수가 존재하지 않는 반례를 증명합니다. 본 회차의 주제인 <strong>비선형계획법 NLP</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (수리최적화):</strong> 최적성 인증서(Optimality Certificate)로서의 쌍대성 간극(Duality Gap = 0)과 잠재가격(Shadow Price) 해석은 이후 볼록최적화와 강건최적화 대응식(Robust Counterpart) 유도의 직접적인 변환 엔진이 됩니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f=(x²-1)²+.1x는 비볼록이며 두 국소 최소가 서로 다른 값을 가질 수 있다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>모든 NLP가 비볼록인가?</p>
+      <details><summary>정답·풀이 확인</summary><p>아니다. 볼록 이차 또는 볼록 비선형 제약 문제도 NLP이다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[비선형계획법 NLP]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>f&lt;-function(x)(x^2-1)^2+.1*x;
+rbind(optim(-2,f,method='BFGS')$par,optim(2,f,method='BFGS')$par);
+curve(f,-2,2)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> Primal 문제와 Dual 문제를 독립된 LP/QP 솔버(`lpSolve`, `quadprog`)로 각각 풀이한 뒤, Duality Gap 및 KKT 잔차($\|\nabla_x L\|_\infty$, $|\lambda_i g_i|$)가 허용오차($10^{-8}$) 이내임을 교차 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="143" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="143">메모 저장</button> <button type="button" data-copy="143">메모 복사</button> <span data-status="143" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson142">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson144">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson144" data-title="144. 무제약 수치최적화">
+  <div class="meta">WEEK 15 · LESSON 144 · 60분 · 수리최적화 · STAGE V · 고전 수리최적화 및 쌍대성 이론 (Mathematical Programming & KKT Duality)</div>
+  <h2>144. 무제약 수치최적화</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>무제약 수치최적화는 초기값에서 반복적으로 개선 방향을 찾는다. 수렴코드, 목적값, gradient 및 다중 초기값을 점검한다.</p>
+      <p>선형계획법(LP)의 다면체 기하학(극점·기본가능해), 이차계획법(QP), 비선형계획법(NLP), Lagrangian 승수법, KKT(Karush–Kuhn–Tucker) 4대 조건 및 LP 약·강 쌍대성 정리를 엄밀하게 다룹니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> LP 약한 쌍대성($c^\top x \le b^\top y$) 대수적 증명, 상보적 여유조건(Complementary Slackness)의 경제적·기하학적 의미, 그리고 제약자격조건(CQ) 위반 시 KKT 승수가 존재하지 않는 반례를 증명합니다. 본 회차의 주제인 <strong>무제약 수치최적화</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (수리최적화):</strong> 최적성 인증서(Optimality Certificate)로서의 쌍대성 간극(Duality Gap = 0)과 잠재가격(Shadow Price) 해석은 이후 볼록최적화와 강건최적화 대응식(Robust Counterpart) 유도의 직접적인 변환 엔진이 됩니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f=(x-2)²+3(y+1)²의 최소는 (2,-1), 값 0이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>gradient가 0이면 반드시 전역 최소인가?</p>
+      <details><summary>정답·풀이 확인</summary><p>아니다. 볼록성 등 충분조건을 추가 확인해야 한다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[무제약 수치최적화]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>f&lt;-function(v)(v[1]-2)^2+3*(v[2]+1)^2;
+g&lt;-function(v)c(2*(v[1]-2),6*(v[2]+1));
+s&lt;-optim(c(0,0),f,g,method='BFGS');
+s$par;
+s$value;
+s$convergence;
+g(s$par)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> Primal 문제와 Dual 문제를 독립된 LP/QP 솔버(`lpSolve`, `quadprog`)로 각각 풀이한 뒤, Duality Gap 및 KKT 잔차($\|\nabla_x L\|_\infty$, $|\lambda_i g_i|$)가 허용오차($10^{-8}$) 이내임을 교차 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="144" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="144">메모 저장</button> <button type="button" data-copy="144">메모 복사</button> <span data-status="144" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson143">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson145">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson145" data-title="145. Gradient 기반 탐색">
+  <div class="meta">WEEK 15 · LESSON 145 · 60분 · 수리최적화 · STAGE V · 고전 수리최적화 및 쌍대성 이론 (Mathematical Programming & KKT Duality)</div>
+  <h2>145. Gradient 기반 탐색</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Gradient descent는 x_{k+1}=x_k-α∇f(x_k)이다. 학습률 α가 너무 크면 발산할 수 있다. f(x)=x²에서는 x_{k+1}=(1-2α)x_k이다.</p>
+      <p>선형계획법(LP)의 다면체 기하학(극점·기본가능해), 이차계획법(QP), 비선형계획법(NLP), Lagrangian 승수법, KKT(Karush–Kuhn–Tucker) 4대 조건 및 LP 약·강 쌍대성 정리를 엄밀하게 다룹니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> LP 약한 쌍대성($c^\top x \le b^\top y$) 대수적 증명, 상보적 여유조건(Complementary Slackness)의 경제적·기하학적 의미, 그리고 제약자격조건(CQ) 위반 시 KKT 승수가 존재하지 않는 반례를 증명합니다. 본 회차의 주제인 <strong>Gradient 기반 탐색</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (수리최적화):</strong> 최적성 인증서(Optimality Certificate)로서의 쌍대성 간극(Duality Gap = 0)과 잠재가격(Shadow Price) 해석은 이후 볼록최적화와 강건최적화 대응식(Robust Counterpart) 유도의 직접적인 변환 엔진이 됩니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">x₀=4, α=.25이면 4→2→1→.5로 수렴한다. 0&lt;α&lt;1일 때 절댓값 수렴이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>α=1.2이면 x의 변화 배율과 수렴 여부는?</p>
+      <details><summary>정답·풀이 확인</summary><p>-1.4, 절댓값이 증가하여 발산한다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[Gradient 기반 탐색]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-4;
+path&lt;-x;
+for(i in 1:10){x&lt;-x-.25*2*x;
+path&lt;-c(path,x)};
+plot(path,type='b')</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> Primal 문제와 Dual 문제를 독립된 LP/QP 솔버(`lpSolve`, `quadprog`)로 각각 풀이한 뒤, Duality Gap 및 KKT 잔차($\|\nabla_x L\|_\infty$, $|\lambda_i g_i|$)가 허용오차($10^{-8}$) 이내임을 교차 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="145" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="145">메모 저장</button> <button type="button" data-copy="145">메모 복사</button> <span data-status="145" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson144">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson146">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson146" data-title="146. 등식 제약과 Lagrangian">
+  <div class="meta">WEEK 15 · LESSON 146 · 60분 · 수리최적화 · STAGE V · 고전 수리최적화 및 쌍대성 이론 (Mathematical Programming & KKT Duality)</div>
+  <h2>146. 등식 제약과 Lagrangian</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>등식제약 h(x)=0의 Lagrangian L=f+λh를 정의한다. 적절한 제약자격조건에서 ∇ₓL=0과 h=0이 국소 최적의 필요조건이다.</p>
+      <p>선형계획법(LP)의 다면체 기하학(극점·기본가능해), 이차계획법(QP), 비선형계획법(NLP), Lagrangian 승수법, KKT(Karush–Kuhn–Tucker) 4대 조건 및 LP 약·강 쌍대성 정리를 엄밀하게 다룹니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> LP 약한 쌍대성($c^\top x \le b^\top y$) 대수적 증명, 상보적 여유조건(Complementary Slackness)의 경제적·기하학적 의미, 그리고 제약자격조건(CQ) 위반 시 KKT 승수가 존재하지 않는 반례를 증명합니다. 본 회차의 주제인 <strong>등식 제약과 Lagrangian</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (수리최적화):</strong> 최적성 인증서(Optimality Certificate)로서의 쌍대성 간극(Duality Gap = 0)과 잠재가격(Shadow Price) 해석은 이후 볼록최적화와 강건최적화 대응식(Robust Counterpart) 유도의 직접적인 변환 엔진이 됩니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">min x²+y² s.t. x+y=4에서 2x+λ=0,2y+λ=0 → x=y=2, λ=-4, 값 8.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>제약 x+y=6으로 바꾸면 해와 승수는?</p>
+      <details><summary>정답·풀이 확인</summary><p>(3,3), λ=-6, 값 18.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[등식 제약과 Lagrangian]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>b&lt;-4;
+x&lt;-b/2;
+y&lt;-b/2;
+lambda&lt;--2*x;
+c(x=x,y=y,lambda=lambda,objective=x^2+y^2)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> Primal 문제와 Dual 문제를 독립된 LP/QP 솔버(`lpSolve`, `quadprog`)로 각각 풀이한 뒤, Duality Gap 및 KKT 잔차($\|\nabla_x L\|_\infty$, $|\lambda_i g_i|$)가 허용오차($10^{-8}$) 이내임을 교차 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="146" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="146">메모 저장</button> <button type="button" data-copy="146">메모 복사</button> <span data-status="146" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson145">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson147">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson147" data-title="147. 라그랑주 승수의 경제적 의미">
+  <div class="meta">WEEK 15 · LESSON 147 · 60분 · 수리최적화 · STAGE V · 고전 수리최적화 및 쌍대성 이론 (Mathematical Programming & KKT Duality)</div>
+  <h2>147. 라그랑주 승수의 경제적 의미</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>min f s.t. h(x)-b=0에서 L=f+λ(h-b) 규약을 쓰면 적절한 정칙성하에 최적값 함수의 미분 v'(b)=-λ이다. 승수 부호는 Lagrangian 규약에 의존한다.</p>
+      <p>선형계획법(LP)의 다면체 기하학(극점·기본가능해), 이차계획법(QP), 비선형계획법(NLP), Lagrangian 승수법, KKT(Karush–Kuhn–Tucker) 4대 조건 및 LP 약·강 쌍대성 정리를 엄밀하게 다룹니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> LP 약한 쌍대성($c^\top x \le b^\top y$) 대수적 증명, 상보적 여유조건(Complementary Slackness)의 경제적·기하학적 의미, 그리고 제약자격조건(CQ) 위반 시 KKT 승수가 존재하지 않는 반례를 증명합니다. 본 회차의 주제인 <strong>라그랑주 승수의 경제적 의미</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (수리최적화):</strong> 최적성 인증서(Optimality Certificate)로서의 쌍대성 간극(Duality Gap = 0)과 잠재가격(Shadow Price) 해석은 이후 볼록최적화와 강건최적화 대응식(Robust Counterpart) 유도의 직접적인 변환 엔진이 됩니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">min x²+y² s.t. x+y=b에서 v=b²/2, v'=b. λ=-b이므로 -λ=b와 일치한다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>b=10에서 우변 0.1 증가의 일차근사 비용 증가는?</p>
+      <details><summary>정답·풀이 확인</summary><p>10×.1=1 (실제 1.005).</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[라그랑주 승수의 경제적 의미]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>v&lt;-function(b)b^2/2;
+h&lt;-1e-5;
+c(numeric=(v(4+h)-v(4-h))/(2*h),shadow=4)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> Primal 문제와 Dual 문제를 독립된 LP/QP 솔버(`lpSolve`, `quadprog`)로 각각 풀이한 뒤, Duality Gap 및 KKT 잔차($\|\nabla_x L\|_\infty$, $|\lambda_i g_i|$)가 허용오차($10^{-8}$) 이내임을 교차 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="147" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="147">메모 저장</button> <button type="button" data-copy="147">메모 복사</button> <span data-status="147" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson146">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson148">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson148" data-title="148. 부등식 제약과 부호 규약">
+  <div class="meta">WEEK 15 · LESSON 148 · 60분 · 수리최적화 · STAGE V · 고전 수리최적화 및 쌍대성 이론 (Mathematical Programming & KKT Duality)</div>
+  <h2>148. 부등식 제약과 부호 규약</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>최소화 g(x)≤0 제약의 L=f+λg에서 λ≥0이다. feasible x에 대해 λg≤0이므로 L≤f가 되어 dual lower bound를 만든다. 최대화는 부호 규약을 명시한다.</p>
+      <p>선형계획법(LP)의 다면체 기하학(극점·기본가능해), 이차계획법(QP), 비선형계획법(NLP), Lagrangian 승수법, KKT(Karush–Kuhn–Tucker) 4대 조건 및 LP 약·강 쌍대성 정리를 엄밀하게 다룹니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> LP 약한 쌍대성($c^\top x \le b^\top y$) 대수적 증명, 상보적 여유조건(Complementary Slackness)의 경제적·기하학적 의미, 그리고 제약자격조건(CQ) 위반 시 KKT 승수가 존재하지 않는 반례를 증명합니다. 본 회차의 주제인 <strong>부등식 제약과 부호 규약</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (수리최적화):</strong> 최적성 인증서(Optimality Certificate)로서의 쌍대성 간극(Duality Gap = 0)과 잠재가격(Shadow Price) 해석은 이후 볼록최적화와 강건최적화 대응식(Robust Counterpart) 유도의 직접적인 변환 엔진이 됩니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">min x² s.t. 1-x≤0은 x≥1. x=1에서 2x-λ=0 → λ=2≥0.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>min x² s.t. 2-x≤0의 해와 승수는?</p>
+      <details><summary>정답·풀이 확인</summary><p>x=2, λ=4.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[부등식 제약과 부호 규약]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-1;
+lambda&lt;-2;
+c(g=1-x,stationarity=2*x-lambda,complementarity=lambda*(1-x))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> Primal 문제와 Dual 문제를 독립된 LP/QP 솔버(`lpSolve`, `quadprog`)로 각각 풀이한 뒤, Duality Gap 및 KKT 잔차($\|\nabla_x L\|_\infty$, $|\lambda_i g_i|$)가 허용오차($10^{-8}$) 이내임을 교차 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="148" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="148">메모 저장</button> <button type="button" data-copy="148">메모 복사</button> <span data-status="148" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson147">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson149">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson149" data-title="149. R quadprog 및 optim 민감도 실습">
+  <div class="meta">WEEK 15 · LESSON 149 · 60분 · 수리최적화 · STAGE V · 고전 수리최적화 및 쌍대성 이론 (Mathematical Programming & KKT Duality)</div>
+  <h2>149. R quadprog 및 optim 민감도 실습</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>quadprog::solve.QP는 min 0.5bᵀDb-dᵀb s.t. Aᵀb≥b0를 풀며 D PD가 필요하다. optim은 일반 목적함수의 무제약 또는 box 제약을 처리한다.</p>
+      <p>선형계획법(LP)의 다면체 기하학(극점·기본가능해), 이차계획법(QP), 비선형계획법(NLP), Lagrangian 승수법, KKT(Karush–Kuhn–Tucker) 4대 조건 및 LP 약·강 쌍대성 정리를 엄밀하게 다룹니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> LP 약한 쌍대성($c^\top x \le b^\top y$) 대수적 증명, 상보적 여유조건(Complementary Slackness)의 경제적·기하학적 의미, 그리고 제약자격조건(CQ) 위반 시 KKT 승수가 존재하지 않는 반례를 증명합니다. 본 회차의 주제인 <strong>R quadprog 및 optim 민감도 실습</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (수리최적화):</strong> 최적성 인증서(Optimality Certificate)로서의 쌍대성 간극(Duality Gap = 0)과 잠재가격(Shadow Price) 해석은 이후 볼록최적화와 강건최적화 대응식(Robust Counterpart) 유도의 직접적인 변환 엔진이 됩니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">독립 자산 분산 .04,.01의 최소분산 비중은 (.2,.8)이다. 등식 1ᵀw=1을 첫 제약으로 두고 meq=1을 지정한다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>둘째 자산 분산을 .04로 변경하면 해는?</p>
+      <details><summary>정답·풀이 확인</summary><p>(.5,.5), 분산 .02.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[R quadprog 및 optim 민감도 실습]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>if(requireNamespace('quadprog',quietly=TRUE)){s&lt;-quadprog::solve.QP(2*diag(c(.04,.01)),c(0,0),cbind(c(1,1),diag(2)),c(1,0,0),meq=1);
+print(s$solution);
+print(s$value)} else message('install.packages("quadprog")');
+optimize(function(a).04*a^2+.01*(1-a)^2,c(0,1))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> Primal 문제와 Dual 문제를 독립된 LP/QP 솔버(`lpSolve`, `quadprog`)로 각각 풀이한 뒤, Duality Gap 및 KKT 잔차($\|\nabla_x L\|_\infty$, $|\lambda_i g_i|$)가 허용오차($10^{-8}$) 이내임을 교차 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="149" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="149">메모 저장</button> <button type="button" data-copy="149">메모 복사</button> <span data-status="149" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson148">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson150">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson150" data-title="150. 주간 종합평가">
+  <div class="meta">WEEK 15 · LESSON 150 · 60분 · 수리최적화 종합평가 · STAGE V · 고전 수리최적화 및 쌍대성 이론 (Mathematical Programming & KKT Duality)</div>
+  <h2>150. 주간 종합평가</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 자격시험 대비 종합평가</span>
+    <span class="pill">📘 이론·증명 35분</span>
+    <span class="pill">✍️ 종합 문제풀이</span>
+    <span class="pill">💻 R 통합 검증 15분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 주간 이론 복습 및 대학원 수준 평가 기준</h3>
+    <div class="note">
+      이번 주(<strong>Week 15 · 수리최적화</strong>)에 학습한 9개 회차의 정의, 정리의 가정(충분조건 vs 필요조건), 증명 구조를 백지에 복기한 뒤 아래 종합문제를 풀이하십시오.
+    </div>
+    <div class="proof-box">
+      <strong>단계 심화 체크포인트:</strong> LP 약한 쌍대성($c^\top x \le b^\top y$) 대수적 증명, 상보적 여유조건(Complementary Slackness)의 경제적·기하학적 의미, 그리고 제약자격조건(CQ) 위반 시 KKT 승수가 존재하지 않는 반례를 증명합니다.
+    </div>
+    <p>정의·성립조건 25점, 계산·유도 35점, R 구현 25점, 해석 15점. 80점 이상을 다음 단계 진입의 권장 기준으로 한다. 이 점수는 자동 채점하지 않으며 실제 채점 후 학습 기록에 반영한다.</p>
+    
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 주간 종합 연습문제 (회차별 인출 평가)</h3>
+    <div class="exercise"><p><strong>Lesson 141 · 이차계획법 QP</strong></p><p>min 2x²-8x+3의 Q,c와 해는?</p><details><summary>정답 및 해설</summary><p>Q=4,c=-8, x=2, 값 -5.</p></details></div><div class="exercise"><p><strong>Lesson 142 · 포트폴리오 분산의 이차형식</strong></p><p>최소분산 비중과 분산을 구하라.</p><details><summary>정답 및 해설</summary><p>(.2,.8), 분산 .008.</p></details></div><div class="exercise"><p><strong>Lesson 143 · 비선형계획법 NLP</strong></p><p>모든 NLP가 비볼록인가?</p><details><summary>정답 및 해설</summary><p>아니다. 볼록 이차 또는 볼록 비선형 제약 문제도 NLP이다.</p></details></div><div class="exercise"><p><strong>Lesson 144 · 무제약 수치최적화</strong></p><p>gradient가 0이면 반드시 전역 최소인가?</p><details><summary>정답 및 해설</summary><p>아니다. 볼록성 등 충분조건을 추가 확인해야 한다.</p></details></div><div class="exercise"><p><strong>Lesson 145 · Gradient 기반 탐색</strong></p><p>α=1.2이면 x의 변화 배율과 수렴 여부는?</p><details><summary>정답 및 해설</summary><p>-1.4, 절댓값이 증가하여 발산한다.</p></details></div><div class="exercise"><p><strong>Lesson 146 · 등식 제약과 Lagrangian</strong></p><p>제약 x+y=6으로 바꾸면 해와 승수는?</p><details><summary>정답 및 해설</summary><p>(3,3), λ=-6, 값 18.</p></details></div><div class="exercise"><p><strong>Lesson 147 · 라그랑주 승수의 경제적 의미</strong></p><p>b=10에서 우변 0.1 증가의 일차근사 비용 증가는?</p><details><summary>정답 및 해설</summary><p>10×.1=1 (실제 1.005).</p></details></div><div class="exercise"><p><strong>Lesson 148 · 부등식 제약과 부호 규약</strong></p><p>min x² s.t. 2-x≤0의 해와 승수는?</p><details><summary>정답 및 해설</summary><p>x=2, λ=4.</p></details></div><div class="exercise"><p><strong>Lesson 149 · R quadprog 및 optim 민감도 실습</strong></p><p>둘째 자산 분산을 .04로 변경하면 해는?</p><details><summary>정답 및 해설</summary><p>(.5,.5), 분산 .02.</p></details></div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 통합 코딩 검증</h3>
+    <p>이번 주 마지막 실습을 빈 스크립트에서 재구현하고 입력값을 하나 바꾸어 결과가 변하는 이유를 설명한다.</p><details><summary>참고 코드</summary><pre><code>if(requireNamespace('quadprog',quietly=TRUE)){s&lt;-quadprog::solve.QP(2*diag(c(.04,.01)),c(0,0),cbind(c(1,1),diag(2)),c(1,0,0),meq=1);
+print(s$solution);
+print(s$value)} else message('install.packages("quadprog")');
+ optimize(function(a).04*a^2+.01*(1-a)^2,c(0,1))</code></pre></details>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="150" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="150">메모 저장</button> <button type="button" data-copy="150">메모 복사</button> <span data-status="150" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson149">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="week16.html">다음 주차 (Week 16) →</a>
+  </div>
+</section>
+  </main>
+</div>
+
+<footer>수학·R·강건최적화 통합 교재 · Week 15 (수리최적화) · Graduate Prep Edition</footer>
+
+<script>
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();
+    if(!document.execCommand('copy'))throw Error('copy failed');a.remove()
+  }
+}
+document.querySelectorAll('pre').forEach(p=>{
+  const bar=document.createElement('div');bar.className='codebar';
+  const b=document.createElement('button');b.textContent='R 코드 복사';
+  b.onclick=async()=>{try{await copyText(p.innerText);b.textContent='복사 완료'}catch(e){b.textContent='직접 선택하여 복사'}};
+  bar.append(b);p.before(bar)
+});
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('.cat-block').forEach(blk=>{
+      if(f==='all' || blk.dataset.category===f) blk.classList.remove('hidden-cat');
+      else blk.classList.add('hidden-cat');
+    });
+  };
+});
+document.querySelectorAll('[data-note]').forEach(t=>{
+  const n=t.dataset.note,key='math-r-course-lesson-'+n;
+  const status=document.querySelector('[data-status="'+n+'"]');
+  try{t.value=localStorage.getItem(key)||''}catch(e){}
+  document.querySelector('[data-save="'+n+'"]').onclick=()=>{try{localStorage.setItem(key,t.value);status.textContent='저장됨'}catch(e){status.textContent='저장 불가: 직접 복사하세요'}};
+  document.querySelector('[data-copy="'+n+'"]').onclick=async()=>{try{await copyText(t.value);status.textContent='복사 완료'}catch(e){status.textContent='직접 복사하세요'}};
+});
+
+</script>
+</body>
+</html>

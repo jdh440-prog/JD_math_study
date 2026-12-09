@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 03 · 선형대수학 | 수학·R·강건최적화 통합 교재</title>
+<style>
+:root{--bg:#f4f6fa;--paper:#fff;--ink:#172538;--muted:#64748b;--line:#dce3eb;--accent:#12685e;--blue:#244f87;--amber:#b45309;--purple:#5b21b6;--crimson:#991b1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 system-ui,'Malgun Gothic',sans-serif}
+header{background:#142d45;color:white;padding:36px max(24px,calc((100vw - 1280px)/2))}
+header h1{font-size:clamp(24px,3.6vw,36px);line-height:1.35;margin:8px 0}
+header p{margin:0;color:#c9d9e6}
+.topbar{background:#0f2234;border-bottom:1px solid #243f59;padding:10px max(24px,calc((100vw - 1280px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.topbar a{color:#9fd3c7;text-decoration:none;font-weight:600}
+.topbar a:hover{text-decoration:underline}
+.layout{max-width:1300px;margin:24px auto;display:grid;grid-template-columns:275px minmax(0,1fr);gap:24px;padding:0 20px}
+nav{position:sticky;top:16px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;max-height:90vh;overflow:auto}
+nav a{display:block;color:var(--blue);text-decoration:none;padding:5px 0;font-size:14px;line-height:1.45}
+nav a:hover{text-decoration:underline}
+main{min-width:0}
+section.lesson,.overview{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(22px,3.5vw,40px);margin-bottom:26px}
+h2{font-size:25px;line-height:1.4;border-bottom:2px solid var(--accent);padding-bottom:10px;margin-top:6px}
+h3{font-size:20px;margin-top:30px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px}
+h4{font-size:16px;margin:16px 0 6px;color:#1e293b}
+p{margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{background:#edf3f7}
+pre{background:#152638;color:#e5eef8;overflow:auto;padding:18px;border-radius:8px;font:14px/1.65 Consolas,monospace;margin:10px 0}
+code{font-family:Consolas,monospace}
+p code,td code,li code{background:#eaf0f5;padding:2px 5px;border-radius:3px}
+.formula{background:#f0f6f5;padding:14px 18px;border-left:4px solid var(--accent);font-family:Cambria,'Times New Roman',serif;font-size:18px;overflow:auto;white-space:pre-wrap;margin:10px 0}
+.note{border-left:4px solid var(--blue);background:#edf3fb;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.proof-box{border-left:4px solid var(--accent);background:#f3faf8;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.theory-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:15px 18px;margin:10px 0}
+.code-guide{background:#f5f3ff;border-left:4px solid var(--purple);padding:13px 16px;border-radius:0 8px 8px 0;margin-top:12px;font-size:14.5px}
+.code-guide ul{margin:6px 0 0;padding-left:20px}
+.meta{color:var(--muted);font-size:13px;letter-spacing:.04em}
+.pill{display:inline-block;border:1px solid var(--line);background:#f8fafc;border-radius:20px;padding:3px 12px;font-size:13px;margin:4px 6px 4px 0}
+.pill-grad{background:#eef2ff;border-color:#c7d2fe;color:#3730a3;font-weight:600}
+details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0;background:#fcfdfe}
+summary{cursor:pointer;font-weight:600;color:var(--blue)}
+button{cursor:pointer;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;color:var(--blue)}
+button:hover{background:#f1f5f9}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;align-items:center}
+.filter-bar button.active{background:var(--blue);color:white;border-color:var(--blue);font-weight:600}
+.codebar{display:flex;justify-content:flex-end;margin-bottom:-6px}
+.exercise{border:1px solid #e2e8f0;background:#fffbeb;border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.exercise-grad{border:1px solid #fecaca;background:#fef2f2;border-left:4px solid var(--crimson);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.ex-badge{display:inline-block;font-size:12px;font-weight:700;color:var(--amber);text-transform:uppercase;margin-bottom:4px}
+.ex-badge-grad{display:inline-block;font-size:12px;font-weight:700;color:var(--crimson);text-transform:uppercase;margin-bottom:4px}
+textarea{width:100%;min-height:95px;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit}
+svg{max-width:100%;height:auto;display:block;margin:16px auto}
+.lesson-footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.lesson-footer a{color:var(--blue);text-decoration:none;font-weight:600}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+.hidden-cat{display:none !important}
+@media(max-width:820px){.layout{display:block;padding:0 12px}nav{position:static;margin-bottom:16px;max-height:none}header{padding:24px 16px}table{display:block;overflow:auto}}
+@media print{body{background:white;font-size:11pt}.topbar,nav,button,textarea,.no-print,.filter-bar{display:none !important}.layout{display:block;margin:0;padding:0}section.lesson,.overview{border:0;padding:0;margin:0}section.lesson{break-before:page}pre{white-space:pre-wrap;background:#f5f5f5;color:black;border:1px solid #ccc}}
+</style>
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+</head>
+<body>
+<div class="topbar no-print">
+  <div><a href="index.html">🏠 전체 24주 커리큘럼 메인</a> &nbsp;|&nbsp; <span style="color:#e2e8f0">Week 03 / 24 · 선형대수학</span></div>
+  <div><a href="week02.html">← Week 02</a> &nbsp;·&nbsp; <a href="week04.html">Week 04 →</a></div>
+</div>
+<header>
+  <div class="meta" style="color:#a9c7d7">STAGE II · 유한차원 선형대수학 및 스펙트럼 이론 (Linear Algebra & Spectral Theory) · WEEK 03</div>
+  <h1>Week 03 · 선형대수학 · Lesson 021–030 (10시간)</h1>
+  <p>이론·증명 심화 → 기초·심화 연습문제 → R 수치검증의 3단계 대학원 진학 대비 학습 모듈</p>
+</header>
+
+<div class="layout">
+  <nav>
+    <strong>Week 03 회차 목차</strong>
+    <div style="margin-top:8px">
+      <a href="#week-top">주차 개요 및 학습표</a>
+      <a href="#lesson021">021. 스칼라와 벡터</a>
+<a href="#lesson022">022. 벡터의 덧셈과 스칼라배</a>
+<a href="#lesson023">023. 벡터의 좌표와 기하학</a>
+<a href="#lesson024">024. 행렬의 정의와 차원</a>
+<a href="#lesson025">025. 행렬의 덧셈과 스칼라배</a>
+<a href="#lesson026">026. 행벡터와 열벡터</a>
+<a href="#lesson027">027. R 벡터 인덱싱</a>
+<a href="#lesson028">028. R 행렬 생성과 부분행렬</a>
+<a href="#lesson029">029. 선형결합 및 데이터 행렬 실습</a>
+<a href="#lesson030">030. 주간 종합평가</a>
+    </div>
+    <hr>
+    <button onclick="window.print()" style="width:100%;margin-bottom:6px">인쇄 / PDF 저장</button>
+    <a href="index.html" style="font-size:13px;margin-top:6px">← 전체 24주 목록으로</a>
+  </nav>
+
+  <main>
+    <section class="overview" id="week-top">
+      <div class="meta">WEEK 03 OVERVIEW · GRADUATE PREP EDITION</div>
+      <h2>Week 03 학습 안내 (선형대수학)</h2>
+      <p><strong>[이론적 엄밀성]</strong> 유한차원 내적공간 $\mathbb{R}^n$의 직교분해(Fundamental Theorem of Linear Algebra), 스펙트럼 정리($A = Q\Lambda Q^\top$), 양의 준정부호 원뿔($\mathbb{S}_+^n$), Cholesky 및 SVD 분해를 대학원 수리최적화 수준으로 정식화합니다.</p>
+      <p><strong>[수리최적화 연결]</strong> 공분산 행렬 $\Sigma \in \mathbb{S}_+^n$의 이차형식 $w^\top \Sigma w$, 타원형 불확실성 집합 $\mathcal{U} = \{\hat{\mu} + Lz : \|z\|_2 \le r\}$ ($V = LL^\top$), 그리고 최소제곱 사영 행렬 $P = X(X^\top X)^{-1}X^\top$의 기하학적 구조를 통합합니다.</p>
+      <div class="filter-bar no-print">
+        <strong style="font-size:13px;color:#334155">학습 영역 필터:</strong>
+        <button type="button" class="filter-btn active" data-filter="all">전체 보기 (이론+문제+코딩)</button>
+        <button type="button" class="filter-btn" data-filter="theory">📘 이론 정리만</button>
+        <button type="button" class="filter-btn" data-filter="practice">✍️ 연습문제만</button>
+        <button type="button" class="filter-btn" data-filter="coding">💻 R 코딩만</button>
+      </div>
+      <table>
+        <thead><tr><th>회차</th><th>강의 주제</th><th>시간</th><th>상태</th></tr></thead>
+        <tbody><tr><td>021</td><td><a href="#lesson021">스칼라와 벡터</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>022</td><td><a href="#lesson022">벡터의 덧셈과 스칼라배</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>023</td><td><a href="#lesson023">벡터의 좌표와 기하학</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>024</td><td><a href="#lesson024">행렬의 정의와 차원</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>025</td><td><a href="#lesson025">행렬의 덧셈과 스칼라배</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>026</td><td><a href="#lesson026">행벡터와 열벡터</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>027</td><td><a href="#lesson027">R 벡터 인덱싱</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>028</td><td><a href="#lesson028">R 행렬 생성과 부분행렬</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>029</td><td><a href="#lesson029">선형결합 및 데이터 행렬 실습</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>030</td><td><a href="#lesson030">주간 종합평가</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="lesson" id="lesson021" data-title="021. 스칼라와 벡터">
+  <div class="meta">WEEK 03 · LESSON 021 · 60분 · 선형대수학 · STAGE II · 유한차원 선형대수학 및 스펙트럼 이론 (Linear Algebra & Spectral Theory)</div>
+  <h2>021. 스칼라와 벡터</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>스칼라는 하나의 수이고 벡터는 순서 있는 수의 배열이다. Rⁿ의 벡터는 n개의 실수 좌표를 갖는다. 벡터의 차원은 원소 수이다.</p>
+      <p>유한차원 내적공간 $\mathbb{R}^n$의 직교분해(Fundamental Theorem of Linear Algebra), 스펙트럼 정리($A = Q\Lambda Q^\top$), 양의 준정부호 원뿔($\mathbb{S}_+^n$), Cholesky 및 SVD 분해를 대학원 수리최적화 수준으로 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Cauchy–Schwarz 등호 조건, 대칭행렬 고유벡터의 직교성 증명, Rayleigh Quotient $\lambda_{\min} \le \frac{x^\top A x}{x^\top x} \le \lambda_{\max}$ 및 PSD 판별 동치조건을 직접 증명합니다. 본 회차의 주제인 <strong>스칼라와 벡터</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (선형대수학):</strong> 공분산 행렬 $\Sigma \in \mathbb{S}_+^n$의 이차형식 $w^\top \Sigma w$, 타원형 불확실성 집합 $\mathcal{U} = \{\hat{\mu} + Lz : \|z\|_2 \le r\}$ ($V = LL^\top$), 그리고 최소제곱 사영 행렬 $P = X(X^\top X)^{-1}X^\top$의 기하학적 구조를 통합합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">선형별 운임 벡터 (20,15,12) 천 달러/일은 3차원이다. 시간별 관측치와 선형별 변수의 축을 혼동하지 않는다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>세 선형 운임 25,16,13을 벡터로 만들고 두 번째 값을 추출하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>c(25,16,13)[2]의 결과 16, 길이 3.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[스칼라와 벡터]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>r &lt;- c(Cape=20,Panamax=15,Supra=12);
+length(r);
+r['Cape']</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 행렬 분해의 수치적 안정성(조건수 $\kappa(A) = \sigma_{\max}/\sigma_{\min}$), rank-deficient 공분산 행렬에서의 `chol()` 실패와 고유값 클리핑/SVD 보정 기법을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="21" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="21">메모 저장</button> <button type="button" data-copy="21">메모 복사</button> <span data-status="21" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson022">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson022" data-title="022. 벡터의 덧셈과 스칼라배">
+  <div class="meta">WEEK 03 · LESSON 022 · 60분 · 선형대수학 · STAGE II · 유한차원 선형대수학 및 스펙트럼 이론 (Linear Algebra & Spectral Theory)</div>
+  <h2>022. 벡터의 덧셈과 스칼라배</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>같은 차원 벡터의 합은 좌표별 덧셈이고 스칼라배는 각 좌표에 같은 수를 곱한다. 벡터 뺄셈은 변화량을 의미한다.</p>
+      <p>유한차원 내적공간 $\mathbb{R}^n$의 직교분해(Fundamental Theorem of Linear Algebra), 스펙트럼 정리($A = Q\Lambda Q^\top$), 양의 준정부호 원뿔($\mathbb{S}_+^n$), Cholesky 및 SVD 분해를 대학원 수리최적화 수준으로 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Cauchy–Schwarz 등호 조건, 대칭행렬 고유벡터의 직교성 증명, Rayleigh Quotient $\lambda_{\min} \le \frac{x^\top A x}{x^\top x} \le \lambda_{\max}$ 및 PSD 판별 동치조건을 직접 증명합니다. 본 회차의 주제인 <strong>벡터의 덧셈과 스칼라배</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (선형대수학):</strong> 공분산 행렬 $\Sigma \in \mathbb{S}_+^n$의 이차형식 $w^\top \Sigma w$, 타원형 불확실성 집합 $\mathcal{U} = \{\hat{\mu} + Lz : \|z\|_2 \le r\}$ ($V = LL^\top$), 그리고 최소제곱 사영 행렬 $P = X(X^\top X)^{-1}X^\top$의 기하학적 구조를 통합합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">전주 운임 (20,15,12), 금주 (22,14,13)의 차이는 (2,-1,1)이다. 동일비중 평균은 각 좌표 합을 3으로 나눈다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>u=(1,3),v=(2,-1)일 때 2u-v를 구하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>(0,7).</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[벡터의 덧셈과 스칼라배]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>a&lt;-c(20,15,12);
+b&lt;-c(22,14,13);
+b-a;
+.5*a+.5*b</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 행렬 분해의 수치적 안정성(조건수 $\kappa(A) = \sigma_{\max}/\sigma_{\min}$), rank-deficient 공분산 행렬에서의 `chol()` 실패와 고유값 클리핑/SVD 보정 기법을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="22" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="22">메모 저장</button> <button type="button" data-copy="22">메모 복사</button> <span data-status="22" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson021">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson023">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson023" data-title="023. 벡터의 좌표와 기하학">
+  <div class="meta">WEEK 03 · LESSON 023 · 60분 · 선형대수학 · STAGE II · 유한차원 선형대수학 및 스펙트럼 이론 (Linear Algebra & Spectral Theory)</div>
+  <h2>023. 벡터의 좌표와 기하학</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>벡터는 원점에서 좌표점으로 향하는 화살표로 해석할 수 있다. 두 점 p,q의 변위는 q-p이며 길이는 유클리드 거리이다.</p>
+      <p>유한차원 내적공간 $\mathbb{R}^n$의 직교분해(Fundamental Theorem of Linear Algebra), 스펙트럼 정리($A = Q\Lambda Q^\top$), 양의 준정부호 원뿔($\mathbb{S}_+^n$), Cholesky 및 SVD 분해를 대학원 수리최적화 수준으로 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Cauchy–Schwarz 등호 조건, 대칭행렬 고유벡터의 직교성 증명, Rayleigh Quotient $\lambda_{\min} \le \frac{x^\top A x}{x^\top x} \le \lambda_{\max}$ 및 PSD 판별 동치조건을 직접 증명합니다. 본 회차의 주제인 <strong>벡터의 좌표와 기하학</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (선형대수학):</strong> 공분산 행렬 $\Sigma \in \mathbb{S}_+^n$의 이차형식 $w^\top \Sigma w$, 타원형 불확실성 집합 $\mathcal{U} = \{\hat{\mu} + Lz : \|z\|_2 \le r\}$ ($V = LL^\top$), 그리고 최소제곱 사영 행렬 $P = X(X^\top X)^{-1}X^\top$의 기하학적 구조를 통합합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">p=(1,2),q=(4,6)이면 변위 (3,4), 거리 5. 운임과 선가의 변화는 단위가 다르면 정규화가 필요하다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>점 (-1,2)에서 (2,-2)까지 변위와 거리는?</p>
+      <details><summary>정답·풀이 확인</summary><p>(3,-4), 5.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[벡터의 좌표와 기하학]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>p&lt;-c(1,2);
+q&lt;-c(4,6);
+d&lt;-q-p;
+sqrt(sum(d^2));
+plot(rbind(p,q),xlim=c(0,5),ylim=c(0,7),asp=1);
+arrows(p[1],p[2],q[1],q[2])</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 행렬 분해의 수치적 안정성(조건수 $\kappa(A) = \sigma_{\max}/\sigma_{\min}$), rank-deficient 공분산 행렬에서의 `chol()` 실패와 고유값 클리핑/SVD 보정 기법을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="23" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="23">메모 저장</button> <button type="button" data-copy="23">메모 복사</button> <span data-status="23" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson022">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson024">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson024" data-title="024. 행렬의 정의와 차원">
+  <div class="meta">WEEK 03 · LESSON 024 · 60분 · 선형대수학 · STAGE II · 유한차원 선형대수학 및 스펙트럼 이론 (Linear Algebra & Spectral Theory)</div>
+  <h2>024. 행렬의 정의와 차원</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>m×n 행렬은 m개의 행, n개의 열을 갖는다. A_ij는 i행 j열의 원소이다. 데이터에서는 행을 관측 시점, 열을 변수로 정의하는 것이 일반적이다.</p>
+      <p>유한차원 내적공간 $\mathbb{R}^n$의 직교분해(Fundamental Theorem of Linear Algebra), 스펙트럼 정리($A = Q\Lambda Q^\top$), 양의 준정부호 원뿔($\mathbb{S}_+^n$), Cholesky 및 SVD 분해를 대학원 수리최적화 수준으로 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Cauchy–Schwarz 등호 조건, 대칭행렬 고유벡터의 직교성 증명, Rayleigh Quotient $\lambda_{\min} \le \frac{x^\top A x}{x^\top x} \le \lambda_{\max}$ 및 PSD 판별 동치조건을 직접 증명합니다. 본 회차의 주제인 <strong>행렬의 정의와 차원</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (선형대수학):</strong> 공분산 행렬 $\Sigma \in \mathbb{S}_+^n$의 이차형식 $w^\top \Sigma w$, 타원형 불확실성 집합 $\mathcal{U} = \{\hat{\mu} + Lz : \|z\|_2 \le r\}$ ($V = LL^\top$), 그리고 최소제곱 사영 행렬 $P = X(X^\top X)^{-1}X^\top$의 기하학적 구조를 통합합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">2일×3선형 운임 행렬 [[20,15,12],[22,14,13]]에서 A₂₃=13이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>3일×2선형 행렬에 원소가 몇 개인가? R에서 3행 2열 원소를 어떻게 추출하는가?</p>
+      <details><summary>정답·풀이 확인</summary><p>6개, A[3,2].</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[행렬의 정의와 차원]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>A&lt;-matrix(c(20,15,12,22,14,13),nrow=2,byrow=TRUE);
+A;
+dim(A);
+A[2,3]</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 행렬 분해의 수치적 안정성(조건수 $\kappa(A) = \sigma_{\max}/\sigma_{\min}$), rank-deficient 공분산 행렬에서의 `chol()` 실패와 고유값 클리핑/SVD 보정 기법을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="24" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="24">메모 저장</button> <button type="button" data-copy="24">메모 복사</button> <span data-status="24" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson023">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson025">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson025" data-title="025. 행렬의 덧셈과 스칼라배">
+  <div class="meta">WEEK 03 · LESSON 025 · 60분 · 선형대수학 · STAGE II · 유한차원 선형대수학 및 스펙트럼 이론 (Linear Algebra & Spectral Theory)</div>
+  <h2>025. 행렬의 덧셈과 스칼라배</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>행렬의 덧셈은 동일한 차원에서 좌표별로 수행한다. 스칼라배는 모든 원소를 곱한다. 결합법칙과 분배법칙이 성립한다.</p>
+      <p>유한차원 내적공간 $\mathbb{R}^n$의 직교분해(Fundamental Theorem of Linear Algebra), 스펙트럼 정리($A = Q\Lambda Q^\top$), 양의 준정부호 원뿔($\mathbb{S}_+^n$), Cholesky 및 SVD 분해를 대학원 수리최적화 수준으로 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Cauchy–Schwarz 등호 조건, 대칭행렬 고유벡터의 직교성 증명, Rayleigh Quotient $\lambda_{\min} \le \frac{x^\top A x}{x^\top x} \le \lambda_{\max}$ 및 PSD 판별 동치조건을 직접 증명합니다. 본 회차의 주제인 <strong>행렬의 덧셈과 스칼라배</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (선형대수학):</strong> 공분산 행렬 $\Sigma \in \mathbb{S}_+^n$의 이차형식 $w^\top \Sigma w$, 타원형 불확실성 집합 $\mathcal{U} = \{\hat{\mu} + Lz : \|z\|_2 \le r\}$ ($V = LL^\top$), 그리고 최소제곱 사영 행렬 $P = X(X^\top X)^{-1}X^\top$의 기하학적 구조를 통합합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">A=[[1,2],[3,4]], B=[[2,0],[1,2]]이면 A+B=[[3,2],[4,6]], 2A=[[2,4],[6,8]].</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>A-B를 구하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>[[-1,2],[2,2]].</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[행렬의 덧셈과 스칼라배]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>A&lt;-matrix(1:4,2,byrow=TRUE);
+B&lt;-matrix(c(2,0,1,2),2,byrow=TRUE);
+A+B;
+2*A</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 행렬 분해의 수치적 안정성(조건수 $\kappa(A) = \sigma_{\max}/\sigma_{\min}$), rank-deficient 공분산 행렬에서의 `chol()` 실패와 고유값 클리핑/SVD 보정 기법을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="25" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="25">메모 저장</button> <button type="button" data-copy="25">메모 복사</button> <span data-status="25" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson024">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson026">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson026" data-title="026. 행벡터와 열벡터">
+  <div class="meta">WEEK 03 · LESSON 026 · 60분 · 선형대수학 · STAGE II · 유한차원 선형대수학 및 스펙트럼 이론 (Linear Algebra & Spectral Theory)</div>
+  <h2>026. 행벡터와 열벡터</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>열벡터는 n×1, 행벡터는 1×n 행렬이다. 전치 연산은 행과 열을 교환한다. 일반 R 벡터는 행·열의 차원 속성이 없다.</p>
+      <p>유한차원 내적공간 $\mathbb{R}^n$의 직교분해(Fundamental Theorem of Linear Algebra), 스펙트럼 정리($A = Q\Lambda Q^\top$), 양의 준정부호 원뿔($\mathbb{S}_+^n$), Cholesky 및 SVD 분해를 대학원 수리최적화 수준으로 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Cauchy–Schwarz 등호 조건, 대칭행렬 고유벡터의 직교성 증명, Rayleigh Quotient $\lambda_{\min} \le \frac{x^\top A x}{x^\top x} \le \lambda_{\max}$ 및 PSD 판별 동치조건을 직접 증명합니다. 본 회차의 주제인 <strong>행벡터와 열벡터</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (선형대수학):</strong> 공분산 행렬 $\Sigma \in \mathbb{S}_+^n$의 이차형식 $w^\top \Sigma w$, 타원형 불확실성 집합 $\mathcal{U} = \{\hat{\mu} + Lz : \|z\|_2 \le r\}$ ($V = LL^\top$), 그리고 최소제곱 사영 행렬 $P = X(X^\top X)^{-1}X^\top$의 기하학적 구조를 통합합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">x=(1,2,3)에서 xᵀx=14는 스칼라, xxᵀ는 3×3 외적이다(열벡터 관례).</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>열벡터 (2,1)의 외적과 내적을 구하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>외적 [[4,2],[2,1]], 내적 5.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[행벡터와 열벡터]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-matrix(1:3,ncol=1);
+dim(x);
+t(x);
+t(x)%*%x;
+x%*%t(x)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 행렬 분해의 수치적 안정성(조건수 $\kappa(A) = \sigma_{\max}/\sigma_{\min}$), rank-deficient 공분산 행렬에서의 `chol()` 실패와 고유값 클리핑/SVD 보정 기법을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="26" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="26">메모 저장</button> <button type="button" data-copy="26">메모 복사</button> <span data-status="26" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson025">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson027">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson027" data-title="027. R 벡터 인덱싱">
+  <div class="meta">WEEK 03 · LESSON 027 · 60분 · 선형대수학 · STAGE II · 유한차원 선형대수학 및 스펙트럼 이론 (Linear Algebra & Spectral Theory)</div>
+  <h2>027. R 벡터 인덱싱</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>R의 인덱스는 1부터 시작한다. 양의 인덱스는 선택, 음의 인덱스는 제외, 논리 인덱스는 TRUE인 위치를 선택한다. 이름으로도 조회할 수 있다.</p>
+      <p>유한차원 내적공간 $\mathbb{R}^n$의 직교분해(Fundamental Theorem of Linear Algebra), 스펙트럼 정리($A = Q\Lambda Q^\top$), 양의 준정부호 원뿔($\mathbb{S}_+^n$), Cholesky 및 SVD 분해를 대학원 수리최적화 수준으로 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Cauchy–Schwarz 등호 조건, 대칭행렬 고유벡터의 직교성 증명, Rayleigh Quotient $\lambda_{\min} \le \frac{x^\top A x}{x^\top x} \le \lambda_{\max}$ 및 PSD 판별 동치조건을 직접 증명합니다. 본 회차의 주제인 <strong>R 벡터 인덱싱</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (선형대수학):</strong> 공분산 행렬 $\Sigma \in \mathbb{S}_+^n$의 이차형식 $w^\top \Sigma w$, 타원형 불확실성 집합 $\mathcal{U} = \{\hat{\mu} + Lz : \|z\|_2 \le r\}$ ($V = LL^\top$), 그리고 최소제곱 사영 행렬 $P = X(X^\top X)^{-1}X^\top$의 기하학적 구조를 통합합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">x=c(10,20,30,40)에서 x[c(1,3)]=(10,30), x[x&gt;20]=(30,40)이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>운임 c(12,18,9,22) 중 15 초과 값과 위치를 구하는 코드를 작성하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>x[x&gt;15]는 18,22; which(x&gt;15)는 2,4.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[R 벡터 인덱싱]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-c(A=10,B=20,C=30,D=40);
+x[c(1,3)];
+x[-2];
+x[x&gt;20];
+x['C']</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 행렬 분해의 수치적 안정성(조건수 $\kappa(A) = \sigma_{\max}/\sigma_{\min}$), rank-deficient 공분산 행렬에서의 `chol()` 실패와 고유값 클리핑/SVD 보정 기법을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="27" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="27">메모 저장</button> <button type="button" data-copy="27">메모 복사</button> <span data-status="27" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson026">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson028">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson028" data-title="028. R 행렬 생성과 부분행렬">
+  <div class="meta">WEEK 03 · LESSON 028 · 60분 · 선형대수학 · STAGE II · 유한차원 선형대수학 및 스펙트럼 이론 (Linear Algebra & Spectral Theory)</div>
+  <h2>028. R 행렬 생성과 부분행렬</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>matrix()의 기본 채우기 방향은 열이다. byrow=TRUE는 행 방향 채우기이다. A[i,j]는 원소, A[,j]는 열, drop=FALSE는 행렬 구조를 유지한다.</p>
+      <p>유한차원 내적공간 $\mathbb{R}^n$의 직교분해(Fundamental Theorem of Linear Algebra), 스펙트럼 정리($A = Q\Lambda Q^\top$), 양의 준정부호 원뿔($\mathbb{S}_+^n$), Cholesky 및 SVD 분해를 대학원 수리최적화 수준으로 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Cauchy–Schwarz 등호 조건, 대칭행렬 고유벡터의 직교성 증명, Rayleigh Quotient $\lambda_{\min} \le \frac{x^\top A x}{x^\top x} \le \lambda_{\max}$ 및 PSD 판별 동치조건을 직접 증명합니다. 본 회차의 주제인 <strong>R 행렬 생성과 부분행렬</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (선형대수학):</strong> 공분산 행렬 $\Sigma \in \mathbb{S}_+^n$의 이차형식 $w^\top \Sigma w$, 타원형 불확실성 집합 $\mathcal{U} = \{\hat{\mu} + Lz : \|z\|_2 \le r\}$ ($V = LL^\top$), 그리고 최소제곱 사영 행렬 $P = X(X^\top X)^{-1}X^\top$의 기하학적 구조를 통합합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">matrix(1:6,2)=[[1,3,5],[2,4,6]], 행 방향이면 [[1,2,3],[4,5,6]].</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>B의 두 번째 행과 첫 두 열을 추출하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>B[2,1:2]는 c(4,5); drop=FALSE이면 1×2 행렬.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[R 행렬 생성과 부분행렬]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>A&lt;-matrix(1:6,2);
+B&lt;-matrix(1:6,2,byrow=TRUE);
+A;
+B;
+A[,2,drop=FALSE]</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 행렬 분해의 수치적 안정성(조건수 $\kappa(A) = \sigma_{\max}/\sigma_{\min}$), rank-deficient 공분산 행렬에서의 `chol()` 실패와 고유값 클리핑/SVD 보정 기법을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="28" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="28">메모 저장</button> <button type="button" data-copy="28">메모 복사</button> <span data-status="28" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson027">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson029">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson029" data-title="029. 선형결합 및 데이터 행렬 실습">
+  <div class="meta">WEEK 03 · LESSON 029 · 60분 · 선형대수학 · STAGE II · 유한차원 선형대수학 및 스펙트럼 이론 (Linear Algebra & Spectral Theory)</div>
+  <h2>029. 선형결합 및 데이터 행렬 실습</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>선형결합은 a₁v₁+…+aₖvₖ이다. 데이터 행렬 X의 열과 가중치 w의 선형결합은 Xw로 표현된다.</p>
+      <p>유한차원 내적공간 $\mathbb{R}^n$의 직교분해(Fundamental Theorem of Linear Algebra), 스펙트럼 정리($A = Q\Lambda Q^\top$), 양의 준정부호 원뿔($\mathbb{S}_+^n$), Cholesky 및 SVD 분해를 대학원 수리최적화 수준으로 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Cauchy–Schwarz 등호 조건, 대칭행렬 고유벡터의 직교성 증명, Rayleigh Quotient $\lambda_{\min} \le \frac{x^\top A x}{x^\top x} \le \lambda_{\max}$ 및 PSD 판별 동치조건을 직접 증명합니다. 본 회차의 주제인 <strong>선형결합 및 데이터 행렬 실습</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (선형대수학):</strong> 공분산 행렬 $\Sigma \in \mathbb{S}_+^n$의 이차형식 $w^\top \Sigma w$, 타원형 불확실성 집합 $\mathcal{U} = \{\hat{\mu} + Lz : \|z\|_2 \le r\}$ ($V = LL^\top$), 그리고 최소제곱 사영 행렬 $P = X(X^\top X)^{-1}X^\top$의 기하학적 구조를 통합합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">두 시점 운임 [[20,10],[30,15]]에 가중치 (.6,.4)를 적용하면 (16,24)이다. 행별 가중평균과 열별 단순평균은 다른 계산이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>w=(.25,.75)로 바꾸면 시점별 값은?</p>
+      <details><summary>정답·풀이 확인</summary><p>12.5,18.75.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[선형결합 및 데이터 행렬 실습]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>X&lt;-matrix(c(20,10,30,15),2,byrow=TRUE);
+w&lt;-c(.6,.4);
+X%*%w;
+colMeans(X)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 행렬 분해의 수치적 안정성(조건수 $\kappa(A) = \sigma_{\max}/\sigma_{\min}$), rank-deficient 공분산 행렬에서의 `chol()` 실패와 고유값 클리핑/SVD 보정 기법을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="29" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="29">메모 저장</button> <button type="button" data-copy="29">메모 복사</button> <span data-status="29" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson028">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson030">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson030" data-title="030. 주간 종합평가">
+  <div class="meta">WEEK 03 · LESSON 030 · 60분 · 선형대수학 종합평가 · STAGE II · 유한차원 선형대수학 및 스펙트럼 이론 (Linear Algebra & Spectral Theory)</div>
+  <h2>030. 주간 종합평가</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 자격시험 대비 종합평가</span>
+    <span class="pill">📘 이론·증명 35분</span>
+    <span class="pill">✍️ 종합 문제풀이</span>
+    <span class="pill">💻 R 통합 검증 15분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 주간 이론 복습 및 대학원 수준 평가 기준</h3>
+    <div class="note">
+      이번 주(<strong>Week 03 · 선형대수학</strong>)에 학습한 9개 회차의 정의, 정리의 가정(충분조건 vs 필요조건), 증명 구조를 백지에 복기한 뒤 아래 종합문제를 풀이하십시오.
+    </div>
+    <div class="proof-box">
+      <strong>단계 심화 체크포인트:</strong> Cauchy–Schwarz 등호 조건, 대칭행렬 고유벡터의 직교성 증명, Rayleigh Quotient $\lambda_{\min} \le \frac{x^\top A x}{x^\top x} \le \lambda_{\max}$ 및 PSD 판별 동치조건을 직접 증명합니다.
+    </div>
+    <p>정의·성립조건 25점, 계산·유도 35점, R 구현 25점, 해석 15점. 80점 이상을 다음 단계 진입의 권장 기준으로 한다. 이 점수는 자동 채점하지 않으며 실제 채점 후 학습 기록에 반영한다.</p>
+    
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 주간 종합 연습문제 (회차별 인출 평가)</h3>
+    <div class="exercise"><p><strong>Lesson 021 · 스칼라와 벡터</strong></p><p>세 선형 운임 25,16,13을 벡터로 만들고 두 번째 값을 추출하라.</p><details><summary>정답 및 해설</summary><p>c(25,16,13)[2]의 결과 16, 길이 3.</p></details></div><div class="exercise"><p><strong>Lesson 022 · 벡터의 덧셈과 스칼라배</strong></p><p>u=(1,3),v=(2,-1)일 때 2u-v를 구하라.</p><details><summary>정답 및 해설</summary><p>(0,7).</p></details></div><div class="exercise"><p><strong>Lesson 023 · 벡터의 좌표와 기하학</strong></p><p>점 (-1,2)에서 (2,-2)까지 변위와 거리는?</p><details><summary>정답 및 해설</summary><p>(3,-4), 5.</p></details></div><div class="exercise"><p><strong>Lesson 024 · 행렬의 정의와 차원</strong></p><p>3일×2선형 행렬에 원소가 몇 개인가? R에서 3행 2열 원소를 어떻게 추출하는가?</p><details><summary>정답 및 해설</summary><p>6개, A[3,2].</p></details></div><div class="exercise"><p><strong>Lesson 025 · 행렬의 덧셈과 스칼라배</strong></p><p>A-B를 구하라.</p><details><summary>정답 및 해설</summary><p>[[-1,2],[2,2]].</p></details></div><div class="exercise"><p><strong>Lesson 026 · 행벡터와 열벡터</strong></p><p>열벡터 (2,1)의 외적과 내적을 구하라.</p><details><summary>정답 및 해설</summary><p>외적 [[4,2],[2,1]], 내적 5.</p></details></div><div class="exercise"><p><strong>Lesson 027 · R 벡터 인덱싱</strong></p><p>운임 c(12,18,9,22) 중 15 초과 값과 위치를 구하는 코드를 작성하라.</p><details><summary>정답 및 해설</summary><p>x[x&gt;15]는 18,22; which(x&gt;15)는 2,4.</p></details></div><div class="exercise"><p><strong>Lesson 028 · R 행렬 생성과 부분행렬</strong></p><p>B의 두 번째 행과 첫 두 열을 추출하라.</p><details><summary>정답 및 해설</summary><p>B[2,1:2]는 c(4,5); drop=FALSE이면 1×2 행렬.</p></details></div><div class="exercise"><p><strong>Lesson 029 · 선형결합 및 데이터 행렬 실습</strong></p><p>w=(.25,.75)로 바꾸면 시점별 값은?</p><details><summary>정답 및 해설</summary><p>12.5,18.75.</p></details></div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 통합 코딩 검증</h3>
+    <p>이번 주 마지막 실습을 빈 스크립트에서 재구현하고 입력값을 하나 바꾸어 결과가 변하는 이유를 설명한다.</p><details><summary>참고 코드</summary><pre><code>X&lt;-matrix(c(20,10,30,15),2,byrow=TRUE);
+w&lt;-c(.6,.4);
+X%*%w;
+colMeans(X)</code></pre></details>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="30" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="30">메모 저장</button> <button type="button" data-copy="30">메모 복사</button> <span data-status="30" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson029">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="week04.html">다음 주차 (Week 04) →</a>
+  </div>
+</section>
+  </main>
+</div>
+
+<footer>수학·R·강건최적화 통합 교재 · Week 03 (선형대수학) · Graduate Prep Edition</footer>
+
+<script>
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();
+    if(!document.execCommand('copy'))throw Error('copy failed');a.remove()
+  }
+}
+document.querySelectorAll('pre').forEach(p=>{
+  const bar=document.createElement('div');bar.className='codebar';
+  const b=document.createElement('button');b.textContent='R 코드 복사';
+  b.onclick=async()=>{try{await copyText(p.innerText);b.textContent='복사 완료'}catch(e){b.textContent='직접 선택하여 복사'}};
+  bar.append(b);p.before(bar)
+});
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('.cat-block').forEach(blk=>{
+      if(f==='all' || blk.dataset.category===f) blk.classList.remove('hidden-cat');
+      else blk.classList.add('hidden-cat');
+    });
+  };
+});
+document.querySelectorAll('[data-note]').forEach(t=>{
+  const n=t.dataset.note,key='math-r-course-lesson-'+n;
+  const status=document.querySelector('[data-status="'+n+'"]');
+  try{t.value=localStorage.getItem(key)||''}catch(e){}
+  document.querySelector('[data-save="'+n+'"]').onclick=()=>{try{localStorage.setItem(key,t.value);status.textContent='저장됨'}catch(e){status.textContent='저장 불가: 직접 복사하세요'}};
+  document.querySelector('[data-copy="'+n+'"]').onclick=async()=>{try{await copyText(t.value);status.textContent='복사 완료'}catch(e){status.textContent='직접 복사하세요'}};
+});
+
+</script>
+</body>
+</html>

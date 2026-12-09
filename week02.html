@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 02 · 일변수 미적분 | 수학·R·강건최적화 통합 교재</title>
+<style>
+:root{--bg:#f4f6fa;--paper:#fff;--ink:#172538;--muted:#64748b;--line:#dce3eb;--accent:#12685e;--blue:#244f87;--amber:#b45309;--purple:#5b21b6;--crimson:#991b1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 system-ui,'Malgun Gothic',sans-serif}
+header{background:#142d45;color:white;padding:36px max(24px,calc((100vw - 1280px)/2))}
+header h1{font-size:clamp(24px,3.6vw,36px);line-height:1.35;margin:8px 0}
+header p{margin:0;color:#c9d9e6}
+.topbar{background:#0f2234;border-bottom:1px solid #243f59;padding:10px max(24px,calc((100vw - 1280px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.topbar a{color:#9fd3c7;text-decoration:none;font-weight:600}
+.topbar a:hover{text-decoration:underline}
+.layout{max-width:1300px;margin:24px auto;display:grid;grid-template-columns:275px minmax(0,1fr);gap:24px;padding:0 20px}
+nav{position:sticky;top:16px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;max-height:90vh;overflow:auto}
+nav a{display:block;color:var(--blue);text-decoration:none;padding:5px 0;font-size:14px;line-height:1.45}
+nav a:hover{text-decoration:underline}
+main{min-width:0}
+section.lesson,.overview{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(22px,3.5vw,40px);margin-bottom:26px}
+h2{font-size:25px;line-height:1.4;border-bottom:2px solid var(--accent);padding-bottom:10px;margin-top:6px}
+h3{font-size:20px;margin-top:30px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px}
+h4{font-size:16px;margin:16px 0 6px;color:#1e293b}
+p{margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{background:#edf3f7}
+pre{background:#152638;color:#e5eef8;overflow:auto;padding:18px;border-radius:8px;font:14px/1.65 Consolas,monospace;margin:10px 0}
+code{font-family:Consolas,monospace}
+p code,td code,li code{background:#eaf0f5;padding:2px 5px;border-radius:3px}
+.formula{background:#f0f6f5;padding:14px 18px;border-left:4px solid var(--accent);font-family:Cambria,'Times New Roman',serif;font-size:18px;overflow:auto;white-space:pre-wrap;margin:10px 0}
+.note{border-left:4px solid var(--blue);background:#edf3fb;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.proof-box{border-left:4px solid var(--accent);background:#f3faf8;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.theory-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:15px 18px;margin:10px 0}
+.code-guide{background:#f5f3ff;border-left:4px solid var(--purple);padding:13px 16px;border-radius:0 8px 8px 0;margin-top:12px;font-size:14.5px}
+.code-guide ul{margin:6px 0 0;padding-left:20px}
+.meta{color:var(--muted);font-size:13px;letter-spacing:.04em}
+.pill{display:inline-block;border:1px solid var(--line);background:#f8fafc;border-radius:20px;padding:3px 12px;font-size:13px;margin:4px 6px 4px 0}
+.pill-grad{background:#eef2ff;border-color:#c7d2fe;color:#3730a3;font-weight:600}
+details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0;background:#fcfdfe}
+summary{cursor:pointer;font-weight:600;color:var(--blue)}
+button{cursor:pointer;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;color:var(--blue)}
+button:hover{background:#f1f5f9}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;align-items:center}
+.filter-bar button.active{background:var(--blue);color:white;border-color:var(--blue);font-weight:600}
+.codebar{display:flex;justify-content:flex-end;margin-bottom:-6px}
+.exercise{border:1px solid #e2e8f0;background:#fffbeb;border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.exercise-grad{border:1px solid #fecaca;background:#fef2f2;border-left:4px solid var(--crimson);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.ex-badge{display:inline-block;font-size:12px;font-weight:700;color:var(--amber);text-transform:uppercase;margin-bottom:4px}
+.ex-badge-grad{display:inline-block;font-size:12px;font-weight:700;color:var(--crimson);text-transform:uppercase;margin-bottom:4px}
+textarea{width:100%;min-height:95px;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit}
+svg{max-width:100%;height:auto;display:block;margin:16px auto}
+.lesson-footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.lesson-footer a{color:var(--blue);text-decoration:none;font-weight:600}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+.hidden-cat{display:none !important}
+@media(max-width:820px){.layout{display:block;padding:0 12px}nav{position:static;margin-bottom:16px;max-height:none}header{padding:24px 16px}table{display:block;overflow:auto}}
+@media print{body{background:white;font-size:11pt}.topbar,nav,button,textarea,.no-print,.filter-bar{display:none !important}.layout{display:block;margin:0;padding:0}section.lesson,.overview{border:0;padding:0;margin:0}section.lesson{break-before:page}pre{white-space:pre-wrap;background:#f5f5f5;color:black;border:1px solid #ccc}}
+</style>
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+</head>
+<body>
+<div class="topbar no-print">
+  <div><a href="index.html">🏠 전체 24주 커리큘럼 메인</a> &nbsp;|&nbsp; <span style="color:#e2e8f0">Week 02 / 24 · 일변수 미적분</span></div>
+  <div><a href="week01.html">← Week 01</a> &nbsp;·&nbsp; <a href="week03.html">Week 03 →</a></div>
+</div>
+<header>
+  <div class="meta" style="color:#a9c7d7">STAGE I · 해석학 및 수리적 기초 (Real Analysis & Foundations) · WEEK 02</div>
+  <h1>Week 02 · 일변수 미적분 · Lesson 011–020 (10시간)</h1>
+  <p>이론·증명 심화 → 기초·심화 연습문제 → R 수치검증의 3단계 대학원 진학 대비 학습 모듈</p>
+</header>
+
+<div class="layout">
+  <nav>
+    <strong>Week 02 회차 목차</strong>
+    <div style="margin-top:8px">
+      <a href="#week-top">주차 개요 및 학습표</a>
+      <a href="#lesson011">011. 극한의 직관과 정의</a>
+<a href="#lesson012">012. 극한의 계산과 연속성</a>
+<a href="#lesson013">013. 미분의 정의와 접선</a>
+<a href="#lesson014">014. 기본 미분법</a>
+<a href="#lesson015">015. 합성함수와 연쇄법칙</a>
+<a href="#lesson016">016. 이계도함수와 곡률</a>
+<a href="#lesson017">017. 극값과 일계·이계조건</a>
+<a href="#lesson018">018. Taylor 전개와 근사오차</a>
+<a href="#lesson019">019. 적분 및 NPV 민감도 실습</a>
+<a href="#lesson020">020. 주간 종합평가</a>
+    </div>
+    <hr>
+    <button onclick="window.print()" style="width:100%;margin-bottom:6px">인쇄 / PDF 저장</button>
+    <a href="index.html" style="font-size:13px;margin-top:6px">← 전체 24주 목록으로</a>
+  </nav>
+
+  <main>
+    <section class="overview" id="week-top">
+      <div class="meta">WEEK 02 OVERVIEW · GRADUATE PREP EDITION</div>
+      <h2>Week 02 학습 안내 (일변수 미적분)</h2>
+      <p><strong>[이론적 엄밀성]</strong> 실해석학(Real Analysis)의 엄밀한 논리, Heine–Borel 컴팩트성, Weierstrass 극값정리 및 Taylor 잔여항 오차 한계($O(h^k)$)를 확립하여 이후 최적화 해의 존재성과 수렴 속도를 증명하는 토대를 구축합니다.</p>
+      <p><strong>[수리최적화 연결]</strong> 최적화 문제 $\min_{x \in \mathcal{F}} f(x)$에서 실현가능집합 $\mathcal{F}$의 위상적 성질(닫힘·유계·컴팩트성)과 목적함수 $f$의 연속성·미분가능성은 전역 최적해 존재의 필수 전제입니다.</p>
+      <div class="filter-bar no-print">
+        <strong style="font-size:13px;color:#334155">학습 영역 필터:</strong>
+        <button type="button" class="filter-btn active" data-filter="all">전체 보기 (이론+문제+코딩)</button>
+        <button type="button" class="filter-btn" data-filter="theory">📘 이론 정리만</button>
+        <button type="button" class="filter-btn" data-filter="practice">✍️ 연습문제만</button>
+        <button type="button" class="filter-btn" data-filter="coding">💻 R 코딩만</button>
+      </div>
+      <table>
+        <thead><tr><th>회차</th><th>강의 주제</th><th>시간</th><th>상태</th></tr></thead>
+        <tbody><tr><td>011</td><td><a href="#lesson011">극한의 직관과 정의</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>012</td><td><a href="#lesson012">극한의 계산과 연속성</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>013</td><td><a href="#lesson013">미분의 정의와 접선</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>014</td><td><a href="#lesson014">기본 미분법</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>015</td><td><a href="#lesson015">합성함수와 연쇄법칙</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>016</td><td><a href="#lesson016">이계도함수와 곡률</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>017</td><td><a href="#lesson017">극값과 일계·이계조건</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>018</td><td><a href="#lesson018">Taylor 전개와 근사오차</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>019</td><td><a href="#lesson019">적분 및 NPV 민감도 실습</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>020</td><td><a href="#lesson020">주간 종합평가</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="lesson" id="lesson011" data-title="011. 극한의 직관과 정의">
+  <div class="meta">WEEK 02 · LESSON 011 · 60분 · 일변수 미적분 · STAGE I · 해석학 및 수리적 기초 (Real Analysis & Foundations)</div>
+  <h2>011. 극한의 직관과 정의</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>lim(x→a)f(x)=L은 x가 a에 충분히 가까울 때 f(x)가 L에 임의로 가까워진다는 뜻이다. 엄밀히 모든 ε&gt;0에 대해 적절한 δ&gt;0가 있어 0&lt;|x-a|&lt;δ이면 |f(x)-L|&lt;ε이다.</p>
+      <p>실해석학(Real Analysis)의 엄밀한 논리, Heine–Borel 컴팩트성, Weierstrass 극값정리 및 Taylor 잔여항 오차 한계($O(h^k)$)를 확립하여 이후 최적화 해의 존재성과 수렴 속도를 증명하는 토대를 구축합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 논리적 함의와 반례 구성, 컴팩트성 반례 분석, Taylor 전개의 Lagrange/Peano 나머지항 엄밀 유도를 중심으로 증명 훈련을 수행합니다. 본 회차의 주제인 <strong>극한의 직관과 정의</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (일변수 미적분):</strong> 최적화 문제 $\min_{x \in \mathcal{F}} f(x)$에서 실현가능집합 $\mathcal{F}$의 위상적 성질(닫힘·유계·컴팩트성)과 목적함수 $f$의 연속성·미분가능성은 전역 최적해 존재의 필수 전제입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f(x)=(x²-1)/(x-1)=x+1 (x≠1). x=1에서 함수가 정의되지 않아도 극한은 2이다. ε에 대해 δ=ε이면 |f(x)-2|=|x-1|&lt;ε.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>lim(x→2)(x²-4)/(x-2)를 구하고 함수값과 구분하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>극한 4; 원래 분수의 x=2 함수값은 정의되지 않는다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[극한의 직관과 정의]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x &lt;- 1+c(-.1,-.01,-.001,.001,.01,.1);
+cbind(x,y=(x^2-1)/(x-1))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 부동소수점 오차(Machine Epsilon $\epsilon_{\text{mach}} \approx 2.22\times 10^{-16}$)와 절단오차(Truncation Error) 간의 트레이드오프를 수치실험으로 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="11" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="11">메모 저장</button> <button type="button" data-copy="11">메모 복사</button> <span data-status="11" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson012">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson012" data-title="012. 극한의 계산과 연속성">
+  <div class="meta">WEEK 02 · LESSON 012 · 60분 · 일변수 미적분 · STAGE I · 해석학 및 수리적 기초 (Real Analysis & Foundations)</div>
+  <h2>012. 극한의 계산과 연속성</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>함수가 a에서 연속이려면 f(a)가 정의되고 극한이 존재하며 둘이 같아야 한다. 연속함수의 합·곱·합성은 적절한 정의역에서 연속이다. 분모가 0이 아닌 곳에서는 몫도 연속이다.</p>
+      <p>실해석학(Real Analysis)의 엄밀한 논리, Heine–Borel 컴팩트성, Weierstrass 극값정리 및 Taylor 잔여항 오차 한계($O(h^k)$)를 확립하여 이후 최적화 해의 존재성과 수렴 속도를 증명하는 토대를 구축합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 논리적 함의와 반례 구성, 컴팩트성 반례 분석, Taylor 전개의 Lagrange/Peano 나머지항 엄밀 유도를 중심으로 증명 훈련을 수행합니다. 본 회차의 주제인 <strong>극한의 계산과 연속성</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (일변수 미적분):</strong> 최적화 문제 $\min_{x \in \mathcal{F}} f(x)$에서 실현가능집합 $\mathcal{F}$의 위상적 성질(닫힘·유계·컴팩트성)과 목적함수 $f$의 연속성·미분가능성은 전역 최적해 존재의 필수 전제입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f(x)=x+1 (x≠1), f(1)=5는 극한 2와 함수값 5가 달라 불연속이다. f(1)=2로 재정의하면 제거가능 불연속이 해소된다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>f(x)=2x (x&lt;1), x+1 (x≥1)는 1에서 연속인가?</p>
+      <details><summary>정답·풀이 확인</summary><p>좌극한과 우극한, 함수값이 모두 2이므로 연속이다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[극한의 계산과 연속성]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>f &lt;- function(x) ifelse(x==1,5,x+1);
+x &lt;- c(.99,1,1.01);
+cbind(x,f(x))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 부동소수점 오차(Machine Epsilon $\epsilon_{\text{mach}} \approx 2.22\times 10^{-16}$)와 절단오차(Truncation Error) 간의 트레이드오프를 수치실험으로 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="12" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="12">메모 저장</button> <button type="button" data-copy="12">메모 복사</button> <span data-status="12" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson011">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson013">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson013" data-title="013. 미분의 정의와 접선">
+  <div class="meta">WEEK 02 · LESSON 013 · 60분 · 일변수 미적분 · STAGE I · 해석학 및 수리적 기초 (Real Analysis & Foundations)</div>
+  <h2>013. 미분의 정의와 접선</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>도함수는 차분몫의 극한 f'(a)=lim(h→0)[f(a+h)-f(a)]/h이다. 접선은 f(a)+f'(a)(x-a)이다.</p>
+      <p>실해석학(Real Analysis)의 엄밀한 논리, Heine–Borel 컴팩트성, Weierstrass 극값정리 및 Taylor 잔여항 오차 한계($O(h^k)$)를 확립하여 이후 최적화 해의 존재성과 수렴 속도를 증명하는 토대를 구축합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 논리적 함의와 반례 구성, 컴팩트성 반례 분석, Taylor 전개의 Lagrange/Peano 나머지항 엄밀 유도를 중심으로 증명 훈련을 수행합니다. 본 회차의 주제인 <strong>미분의 정의와 접선</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (일변수 미적분):</strong> 최적화 문제 $\min_{x \in \mathcal{F}} f(x)$에서 실현가능집합 $\mathcal{F}$의 위상적 성질(닫힘·유계·컴팩트성)과 목적함수 $f$의 연속성·미분가능성은 전역 최적해 존재의 필수 전제입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f(x)=x²이면 차분몫 2a+h → 2a. a=3에서는 기울기 6이며 접선 y=9+6(x-3). 한계수익과 한계비용은 미분의 경제적 응용이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>f(x)=3x²의 x=2에서 차분몫을 전개하고 도함수를 구하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>3(2+h)²-12=12h+3h²; h로 나누면 12+3h, 극한은 12.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[미분의 정의와 접선]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>f &lt;- function(x) x^2;
+h &lt;- 10^-(1:6);
+cbind(h,forward=(f(3+h)-f(3))/h,central=(f(3+h)-f(3-h))/(2*h))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 부동소수점 오차(Machine Epsilon $\epsilon_{\text{mach}} \approx 2.22\times 10^{-16}$)와 절단오차(Truncation Error) 간의 트레이드오프를 수치실험으로 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="13" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="13">메모 저장</button> <button type="button" data-copy="13">메모 복사</button> <span data-status="13" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson012">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson014">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson014" data-title="014. 기본 미분법">
+  <div class="meta">WEEK 02 · LESSON 014 · 60분 · 일변수 미적분 · STAGE I · 해석학 및 수리적 기초 (Real Analysis & Foundations)</div>
+  <h2>014. 기본 미분법</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>거듭제곱법칙 (xⁿ)'=nxⁿ⁻¹, 곱의 법칙 (fg)'=f'g+fg', 몫의 법칙 (f/g)'=(f'g-fg')/g²이다. exp'는 exp, log'=1/x이다.</p>
+      <p>실해석학(Real Analysis)의 엄밀한 논리, Heine–Borel 컴팩트성, Weierstrass 극값정리 및 Taylor 잔여항 오차 한계($O(h^k)$)를 확립하여 이후 최적화 해의 존재성과 수렴 속도를 증명하는 토대를 구축합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 논리적 함의와 반례 구성, 컴팩트성 반례 분석, Taylor 전개의 Lagrange/Peano 나머지항 엄밀 유도를 중심으로 증명 훈련을 수행합니다. 본 회차의 주제인 <strong>기본 미분법</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (일변수 미적분):</strong> 최적화 문제 $\min_{x \in \mathcal{F}} f(x)$에서 실현가능집합 $\mathcal{F}$의 위상적 성질(닫힘·유계·컴팩트성)과 목적함수 $f$의 연속성·미분가능성은 전역 최적해 존재의 필수 전제입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f(x)=x²exp(x)의 도함수는 exp(x)(2x+x²). x=1에서 3e. 할인함수 (1+r)⁻¹의 도함수는 -(1+r)⁻²이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>(x²+1)/x의 도함수를 두 방법으로 구하라(x≠0).</p>
+      <details><summary>정답·풀이 확인</summary><p>x+1/x로 정리하면 1-1/x². 몫의 법칙으로도 (x²-1)/x².</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[기본 미분법]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>f &lt;- function(x) x^2*exp(x);
+h &lt;- 1e-5;
+c(numeric=(f(1+h)-f(1-h))/(2*h),analytic=3*exp(1))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 부동소수점 오차(Machine Epsilon $\epsilon_{\text{mach}} \approx 2.22\times 10^{-16}$)와 절단오차(Truncation Error) 간의 트레이드오프를 수치실험으로 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="14" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="14">메모 저장</button> <button type="button" data-copy="14">메모 복사</button> <span data-status="14" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson013">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson015">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson015" data-title="015. 합성함수와 연쇄법칙">
+  <div class="meta">WEEK 02 · LESSON 015 · 60분 · 일변수 미적분 · STAGE I · 해석학 및 수리적 기초 (Real Analysis & Foundations)</div>
+  <h2>015. 합성함수와 연쇄법칙</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>연쇄법칙은 합성함수의 미분 (g∘f)'(x)=g'(f(x))f'(x)이다. 바깥 함수의 미분과 안쪽 함수의 미분을 곱한다.</p>
+      <p>실해석학(Real Analysis)의 엄밀한 논리, Heine–Borel 컴팩트성, Weierstrass 극값정리 및 Taylor 잔여항 오차 한계($O(h^k)$)를 확립하여 이후 최적화 해의 존재성과 수렴 속도를 증명하는 토대를 구축합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 논리적 함의와 반례 구성, 컴팩트성 반례 분석, Taylor 전개의 Lagrange/Peano 나머지항 엄밀 유도를 중심으로 증명 훈련을 수행합니다. 본 회차의 주제인 <strong>합성함수와 연쇄법칙</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (일변수 미적분):</strong> 최적화 문제 $\min_{x \in \mathcal{F}} f(x)$에서 실현가능집합 $\mathcal{F}$의 위상적 성질(닫힘·유계·컴팩트성)과 목적함수 $f$의 연속성·미분가능성은 전역 최적해 존재의 필수 전제입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f(x)=log(1+x²)이면 2x/(1+x²). x=2에서 0.8. r 변화가 할인계수와 NPV에 연쇄적으로 전달된다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>(exp(3x+1))' 및 ((1+x)⁻³)'를 구하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>3exp(3x+1), -3(1+x)⁻⁴.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[합성함수와 연쇄법칙]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>f &lt;- function(x) log(1+x^2);
+h&lt;-1e-5;
+c(numeric=(f(2+h)-f(2-h))/(2*h),analytic=4/5)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 부동소수점 오차(Machine Epsilon $\epsilon_{\text{mach}} \approx 2.22\times 10^{-16}$)와 절단오차(Truncation Error) 간의 트레이드오프를 수치실험으로 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="15" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="15">메모 저장</button> <button type="button" data-copy="15">메모 복사</button> <span data-status="15" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson014">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson016">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson016" data-title="016. 이계도함수와 곡률">
+  <div class="meta">WEEK 02 · LESSON 016 · 60분 · 일변수 미적분 · STAGE I · 해석학 및 수리적 기초 (Real Analysis & Foundations)</div>
+  <h2>016. 이계도함수와 곡률</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>이계도함수 f''는 기울기의 변화율이다. 구간에서 f''≥0이면 볼록, f''≤0이면 오목이다. 한 점에서의 이계도함수만으로 전체 볼록성을 결론내릴 수 없다.</p>
+      <p>실해석학(Real Analysis)의 엄밀한 논리, Heine–Borel 컴팩트성, Weierstrass 극값정리 및 Taylor 잔여항 오차 한계($O(h^k)$)를 확립하여 이후 최적화 해의 존재성과 수렴 속도를 증명하는 토대를 구축합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 논리적 함의와 반례 구성, 컴팩트성 반례 분석, Taylor 전개의 Lagrange/Peano 나머지항 엄밀 유도를 중심으로 증명 훈련을 수행합니다. 본 회차의 주제인 <strong>이계도함수와 곡률</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (일변수 미적분):</strong> 최적화 문제 $\min_{x \in \mathcal{F}} f(x)$에서 실현가능집합 $\mathcal{F}$의 위상적 성질(닫힘·유계·컴팩트성)과 목적함수 $f$의 연속성·미분가능성은 전역 최적해 존재의 필수 전제입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f(x)=x³의 f''=6x. x&gt;0은 볼록, x&lt;0은 오목이다. f(x)=-(x-2)²의 f''=-2로 전역 오목이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>f(x)=x⁴의 이계도함수와 볼록성을 판단하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>f''=12x²≥0이므로 볼록하다. x=0에서 0이지만 엄격볼록성은 여전히 성립한다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[이계도함수와 곡률]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-seq(-2,2,.1);
+plot(x,x^3,type='l');
+plot(x,6*x,type='l');
+abline(h=0)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 부동소수점 오차(Machine Epsilon $\epsilon_{\text{mach}} \approx 2.22\times 10^{-16}$)와 절단오차(Truncation Error) 간의 트레이드오프를 수치실험으로 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="16" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="16">메모 저장</button> <button type="button" data-copy="16">메모 복사</button> <span data-status="16" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson015">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson017">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson017" data-title="017. 극값과 일계·이계조건">
+  <div class="meta">WEEK 02 · LESSON 017 · 60분 · 일변수 미적분 · STAGE I · 해석학 및 수리적 기초 (Real Analysis & Foundations)</div>
+  <h2>017. 극값과 일계·이계조건</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>미분가능한 내부 극점에서는 f'=0이 필요하다. 정지점에서 f''&gt;0이면 국소 최소, f''&lt;0이면 국소 최대이다. f''=0이면 판별불능이며 경계점도 비교해야 한다.</p>
+      <p>실해석학(Real Analysis)의 엄밀한 논리, Heine–Borel 컴팩트성, Weierstrass 극값정리 및 Taylor 잔여항 오차 한계($O(h^k)$)를 확립하여 이후 최적화 해의 존재성과 수렴 속도를 증명하는 토대를 구축합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 논리적 함의와 반례 구성, 컴팩트성 반례 분석, Taylor 전개의 Lagrange/Peano 나머지항 엄밀 유도를 중심으로 증명 훈련을 수행합니다. 본 회차의 주제인 <strong>극값과 일계·이계조건</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (일변수 미적분):</strong> 최적화 문제 $\min_{x \in \mathcal{F}} f(x)$에서 실현가능집합 $\mathcal{F}$의 위상적 성질(닫힘·유계·컴팩트성)과 목적함수 $f$의 연속성·미분가능성은 전역 최적해 존재의 필수 전제입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f(x)=-(x-5)²+40, [0,4]에서는 정지점 5가 허용되지 않아 최대는 x=4, f=39이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>f(x)=x²-4x+1을 [0,3]에서 최소·최대화하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>최소 x=2, f=-3; 최대 x=0, f=1 (x=3에서는 -2).</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[극값과 일계·이계조건]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>f&lt;-function(x)40-(x-5)^2;
+optimize(f,c(0,4),maximum=TRUE);
+f(c(0,4))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 부동소수점 오차(Machine Epsilon $\epsilon_{\text{mach}} \approx 2.22\times 10^{-16}$)와 절단오차(Truncation Error) 간의 트레이드오프를 수치실험으로 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="17" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="17">메모 저장</button> <button type="button" data-copy="17">메모 복사</button> <span data-status="17" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson016">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson018">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson018" data-title="018. Taylor 전개와 근사오차">
+  <div class="meta">WEEK 02 · LESSON 018 · 60분 · 일변수 미적분 · STAGE I · 해석학 및 수리적 기초 (Real Analysis & Foundations)</div>
+  <h2>018. Taylor 전개와 근사오차</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Taylor의 2차 근사는 f(a+h)≈f(a)+f'(a)h+f''(a)h²/2이다. 충분히 매끄러운 함수의 오차는 h가 작아질수록 감소한다. 3차 도함수가 유계라면 2차 나머지는 O(h³)이다.</p>
+      <p>$C^{k+1}$급 함수 $f$의 $a$ 근방 $k$차 Taylor 전개는 $f(a+h) = \sum_{m=0}^k \frac{f^{(m)}(a)}{m!} h^m + R_k(h)$이며, Lagrange 나머지항은 $R_k(h) = \frac{f^{(k+1)}(\xi)}{(k+1)!} h^{k+1}$ ($\xi$는 $a$와 $a+h$ 사이)이다. $|f^{(k+1)}| \le M$이면 $|R_k(h)| \le \frac{M}{(k+1)!}|h|^{k+1} = O(|h|^{k+1})$로 오차 상한이 보장된다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[2차 Taylor 근사와 볼록성의 연결]</strong> $f \in C^2$이고 모든 점에서 $f''(x) \ge 0$이면, 임의의 $x, y$에 대해 $f(y) = f(x) + f'(x)(y-x) + \frac{1}{2}f''(\xi)(y-x)^2 \ge f(x) + f'(x)(y-x)$가 성립하여 일계 볼록성 부등식이 즉시 유도된다.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (일변수 미적분):</strong> 최적화 문제 $\min_{x \in \mathcal{F}} f(x)$에서 실현가능집합 $\mathcal{F}$의 위상적 성질(닫힘·유계·컴팩트성)과 목적함수 $f$의 연속성·미분가능성은 전역 최적해 존재의 필수 전제입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">exp(0.1)≈1+0.1+0.005=1.105, 실제 1.105170… . 1차 근사 1.1보다 오차가 작다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>log(1.1)을 x=0 주변 2차 Taylor로 근사하라.</p>
+      <details><summary>정답·풀이 확인</summary><p>log(1+h)≈h-h²/2; 0.095 (실제 약 0.09531).</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p>수치미분 중앙차분 $\frac{f(a+h)-f(a-h)}{2h}$의 절단오차가 $O(h^2)$임을 Taylor 전개를 이용해 증명하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>$f(a+h) = f(a) + f'(a)h + \frac{1}{2}f''(a)h^2 + \frac{1}{6}f'''(\xi_1)h^3$에서 $f(a-h) = f(a) - f'(a)h + \frac{1}{2}f''(a)h^2 - \frac{1}{6}f'''(\xi_2)h^3$을 빼면 짝수차 항이 소거되어 $\frac{f(a+h)-f(a-h)}{2h} = f'(a) + \frac{f'''(\xi_1)+f'''(\xi_2)}{12}h^2 = f'(a) + O(h^2)$가 된다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>h&lt;-c(.1,.01,.001);
+cbind(h,actual=exp(h),linear=1+h,quadratic=1+h+h^2/2)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 부동소수점 오차(Machine Epsilon $\epsilon_{\text{mach}} \approx 2.22\times 10^{-16}$)와 절단오차(Truncation Error) 간의 트레이드오프를 수치실험으로 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="18" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="18">메모 저장</button> <button type="button" data-copy="18">메모 복사</button> <span data-status="18" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson017">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson019">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson019" data-title="019. 적분 및 NPV 민감도 실습">
+  <div class="meta">WEEK 02 · LESSON 019 · 60분 · 일변수 미적분 · STAGE I · 해석학 및 수리적 기초 (Real Analysis & Foundations)</div>
+  <h2>019. 적분 및 NPV 민감도 실습</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>정적분은 연속적인 누적량이며 미적분 기본정리에 의해 ∫ₐᵇ f=F(b)-F(a), F'=f이다. NPV의 금리 민감도는 -∑tCFₜ/(1+r)^(t+1)이다.</p>
+      <p>실해석학(Real Analysis)의 엄밀한 논리, Heine–Borel 컴팩트성, Weierstrass 극값정리 및 Taylor 잔여항 오차 한계($O(h^k)$)를 확립하여 이후 최적화 해의 존재성과 수렴 속도를 증명하는 토대를 구축합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 논리적 함의와 반례 구성, 컴팩트성 반례 분석, Taylor 전개의 Lagrange/Peano 나머지항 엄밀 유도를 중심으로 증명 훈련을 수행합니다. 본 회차의 주제인 <strong>적분 및 NPV 민감도 실습</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (일변수 미적분):</strong> 최적화 문제 $\min_{x \in \mathcal{F}} f(x)$에서 실현가능집합 $\mathcal{F}$의 위상적 성질(닫힘·유계·컴팩트성)과 목적함수 $f$의 연속성·미분가능성은 전역 최적해 존재의 필수 전제입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">∫₀²3x²dx=8. 1년 후 110을 받는 채권의 r=.1 현재가치는 100, 금리 미분은 -110/1.1²≈-90.91이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>2년 후 121의 r=.1 현재가치와 미분값은?</p>
+      <details><summary>정답·풀이 확인</summary><p>PV=100, 미분=-242/1.1³≈-181.82.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[적분 및 NPV 민감도 실습]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>integrate(function(x)3*x^2,0,2);
+r&lt;-.1;
+c(PV=110/(1+r),sensitivity=-110/(1+r)^2)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 부동소수점 오차(Machine Epsilon $\epsilon_{\text{mach}} \approx 2.22\times 10^{-16}$)와 절단오차(Truncation Error) 간의 트레이드오프를 수치실험으로 검증합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="19" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="19">메모 저장</button> <button type="button" data-copy="19">메모 복사</button> <span data-status="19" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson018">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson020">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson020" data-title="020. 주간 종합평가">
+  <div class="meta">WEEK 02 · LESSON 020 · 60분 · 일변수 미적분 종합평가 · STAGE I · 해석학 및 수리적 기초 (Real Analysis & Foundations)</div>
+  <h2>020. 주간 종합평가</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 자격시험 대비 종합평가</span>
+    <span class="pill">📘 이론·증명 35분</span>
+    <span class="pill">✍️ 종합 문제풀이</span>
+    <span class="pill">💻 R 통합 검증 15분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 주간 이론 복습 및 대학원 수준 평가 기준</h3>
+    <div class="note">
+      이번 주(<strong>Week 02 · 일변수 미적분</strong>)에 학습한 9개 회차의 정의, 정리의 가정(충분조건 vs 필요조건), 증명 구조를 백지에 복기한 뒤 아래 종합문제를 풀이하십시오.
+    </div>
+    <div class="proof-box">
+      <strong>단계 심화 체크포인트:</strong> 논리적 함의와 반례 구성, 컴팩트성 반례 분석, Taylor 전개의 Lagrange/Peano 나머지항 엄밀 유도를 중심으로 증명 훈련을 수행합니다.
+    </div>
+    <p>정의·성립조건 25점, 계산·유도 35점, R 구현 25점, 해석 15점. 80점 이상을 다음 단계 진입의 권장 기준으로 한다. 이 점수는 자동 채점하지 않으며 실제 채점 후 학습 기록에 반영한다.</p>
+    
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 주간 종합 연습문제 (회차별 인출 평가)</h3>
+    <div class="exercise"><p><strong>Lesson 011 · 극한의 직관과 정의</strong></p><p>lim(x→2)(x²-4)/(x-2)를 구하고 함수값과 구분하라.</p><details><summary>정답 및 해설</summary><p>극한 4; 원래 분수의 x=2 함수값은 정의되지 않는다.</p></details></div><div class="exercise"><p><strong>Lesson 012 · 극한의 계산과 연속성</strong></p><p>f(x)=2x (x&lt;1), x+1 (x≥1)는 1에서 연속인가?</p><details><summary>정답 및 해설</summary><p>좌극한과 우극한, 함수값이 모두 2이므로 연속이다.</p></details></div><div class="exercise"><p><strong>Lesson 013 · 미분의 정의와 접선</strong></p><p>f(x)=3x²의 x=2에서 차분몫을 전개하고 도함수를 구하라.</p><details><summary>정답 및 해설</summary><p>3(2+h)²-12=12h+3h²; h로 나누면 12+3h, 극한은 12.</p></details></div><div class="exercise"><p><strong>Lesson 014 · 기본 미분법</strong></p><p>(x²+1)/x의 도함수를 두 방법으로 구하라(x≠0).</p><details><summary>정답 및 해설</summary><p>x+1/x로 정리하면 1-1/x². 몫의 법칙으로도 (x²-1)/x².</p></details></div><div class="exercise"><p><strong>Lesson 015 · 합성함수와 연쇄법칙</strong></p><p>(exp(3x+1))' 및 ((1+x)⁻³)'를 구하라.</p><details><summary>정답 및 해설</summary><p>3exp(3x+1), -3(1+x)⁻⁴.</p></details></div><div class="exercise"><p><strong>Lesson 016 · 이계도함수와 곡률</strong></p><p>f(x)=x⁴의 이계도함수와 볼록성을 판단하라.</p><details><summary>정답 및 해설</summary><p>f''=12x²≥0이므로 볼록하다. x=0에서 0이지만 엄격볼록성은 여전히 성립한다.</p></details></div><div class="exercise"><p><strong>Lesson 017 · 극값과 일계·이계조건</strong></p><p>f(x)=x²-4x+1을 [0,3]에서 최소·최대화하라.</p><details><summary>정답 및 해설</summary><p>최소 x=2, f=-3; 최대 x=0, f=1 (x=3에서는 -2).</p></details></div><div class="exercise"><p><strong>Lesson 018 · Taylor 전개와 근사오차</strong></p><p>log(1.1)을 x=0 주변 2차 Taylor로 근사하라.</p><details><summary>정답 및 해설</summary><p>log(1+h)≈h-h²/2; 0.095 (실제 약 0.09531).</p></details></div><div class="exercise"><p><strong>Lesson 019 · 적분 및 NPV 민감도 실습</strong></p><p>2년 후 121의 r=.1 현재가치와 미분값은?</p><details><summary>정답 및 해설</summary><p>PV=100, 미분=-242/1.1³≈-181.82.</p></details></div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 통합 코딩 검증</h3>
+    <p>이번 주 마지막 실습을 빈 스크립트에서 재구현하고 입력값을 하나 바꾸어 결과가 변하는 이유를 설명한다.</p><details><summary>참고 코드</summary><pre><code>integrate(function(x)3*x^2,0,2);
+ r&lt;-.1;
+ c(PV=110/(1+r),sensitivity=-110/(1+r)^2)</code></pre></details>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="20" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="20">메모 저장</button> <button type="button" data-copy="20">메모 복사</button> <span data-status="20" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson019">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="week03.html">다음 주차 (Week 03) →</a>
+  </div>
+</section>
+  </main>
+</div>
+
+<footer>수학·R·강건최적화 통합 교재 · Week 02 (일변수 미적분) · Graduate Prep Edition</footer>
+
+<script>
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();
+    if(!document.execCommand('copy'))throw Error('copy failed');a.remove()
+  }
+}
+document.querySelectorAll('pre').forEach(p=>{
+  const bar=document.createElement('div');bar.className='codebar';
+  const b=document.createElement('button');b.textContent='R 코드 복사';
+  b.onclick=async()=>{try{await copyText(p.innerText);b.textContent='복사 완료'}catch(e){b.textContent='직접 선택하여 복사'}};
+  bar.append(b);p.before(bar)
+});
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('.cat-block').forEach(blk=>{
+      if(f==='all' || blk.dataset.category===f) blk.classList.remove('hidden-cat');
+      else blk.classList.add('hidden-cat');
+    });
+  };
+});
+document.querySelectorAll('[data-note]').forEach(t=>{
+  const n=t.dataset.note,key='math-r-course-lesson-'+n;
+  const status=document.querySelector('[data-status="'+n+'"]');
+  try{t.value=localStorage.getItem(key)||''}catch(e){}
+  document.querySelector('[data-save="'+n+'"]').onclick=()=>{try{localStorage.setItem(key,t.value);status.textContent='저장됨'}catch(e){status.textContent='저장 불가: 직접 복사하세요'}};
+  document.querySelector('[data-copy="'+n+'"]').onclick=async()=>{try{await copyText(t.value);status.textContent='복사 완료'}catch(e){status.textContent='직접 복사하세요'}};
+});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 23 · 강건최적화 | 수학·R·강건최적화 통합 교재</title>
+<style>
+:root{--bg:#f4f6fa;--paper:#fff;--ink:#172538;--muted:#64748b;--line:#dce3eb;--accent:#12685e;--blue:#244f87;--amber:#b45309;--purple:#5b21b6;--crimson:#991b1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 system-ui,'Malgun Gothic',sans-serif}
+header{background:#142d45;color:white;padding:36px max(24px,calc((100vw - 1280px)/2))}
+header h1{font-size:clamp(24px,3.6vw,36px);line-height:1.35;margin:8px 0}
+header p{margin:0;color:#c9d9e6}
+.topbar{background:#0f2234;border-bottom:1px solid #243f59;padding:10px max(24px,calc((100vw - 1280px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.topbar a{color:#9fd3c7;text-decoration:none;font-weight:600}
+.topbar a:hover{text-decoration:underline}
+.layout{max-width:1300px;margin:24px auto;display:grid;grid-template-columns:275px minmax(0,1fr);gap:24px;padding:0 20px}
+nav{position:sticky;top:16px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;max-height:90vh;overflow:auto}
+nav a{display:block;color:var(--blue);text-decoration:none;padding:5px 0;font-size:14px;line-height:1.45}
+nav a:hover{text-decoration:underline}
+main{min-width:0}
+section.lesson,.overview{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(22px,3.5vw,40px);margin-bottom:26px}
+h2{font-size:25px;line-height:1.4;border-bottom:2px solid var(--accent);padding-bottom:10px;margin-top:6px}
+h3{font-size:20px;margin-top:30px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px}
+h4{font-size:16px;margin:16px 0 6px;color:#1e293b}
+p{margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{background:#edf3f7}
+pre{background:#152638;color:#e5eef8;overflow:auto;padding:18px;border-radius:8px;font:14px/1.65 Consolas,monospace;margin:10px 0}
+code{font-family:Consolas,monospace}
+p code,td code,li code{background:#eaf0f5;padding:2px 5px;border-radius:3px}
+.formula{background:#f0f6f5;padding:14px 18px;border-left:4px solid var(--accent);font-family:Cambria,'Times New Roman',serif;font-size:18px;overflow:auto;white-space:pre-wrap;margin:10px 0}
+.note{border-left:4px solid var(--blue);background:#edf3fb;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.proof-box{border-left:4px solid var(--accent);background:#f3faf8;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.theory-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:15px 18px;margin:10px 0}
+.code-guide{background:#f5f3ff;border-left:4px solid var(--purple);padding:13px 16px;border-radius:0 8px 8px 0;margin-top:12px;font-size:14.5px}
+.code-guide ul{margin:6px 0 0;padding-left:20px}
+.meta{color:var(--muted);font-size:13px;letter-spacing:.04em}
+.pill{display:inline-block;border:1px solid var(--line);background:#f8fafc;border-radius:20px;padding:3px 12px;font-size:13px;margin:4px 6px 4px 0}
+.pill-grad{background:#eef2ff;border-color:#c7d2fe;color:#3730a3;font-weight:600}
+details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0;background:#fcfdfe}
+summary{cursor:pointer;font-weight:600;color:var(--blue)}
+button{cursor:pointer;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;color:var(--blue)}
+button:hover{background:#f1f5f9}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;align-items:center}
+.filter-bar button.active{background:var(--blue);color:white;border-color:var(--blue);font-weight:600}
+.codebar{display:flex;justify-content:flex-end;margin-bottom:-6px}
+.exercise{border:1px solid #e2e8f0;background:#fffbeb;border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.exercise-grad{border:1px solid #fecaca;background:#fef2f2;border-left:4px solid var(--crimson);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.ex-badge{display:inline-block;font-size:12px;font-weight:700;color:var(--amber);text-transform:uppercase;margin-bottom:4px}
+.ex-badge-grad{display:inline-block;font-size:12px;font-weight:700;color:var(--crimson);text-transform:uppercase;margin-bottom:4px}
+textarea{width:100%;min-height:95px;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit}
+svg{max-width:100%;height:auto;display:block;margin:16px auto}
+.lesson-footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.lesson-footer a{color:var(--blue);text-decoration:none;font-weight:600}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+.hidden-cat{display:none !important}
+@media(max-width:820px){.layout{display:block;padding:0 12px}nav{position:static;margin-bottom:16px;max-height:none}header{padding:24px 16px}table{display:block;overflow:auto}}
+@media print{body{background:white;font-size:11pt}.topbar,nav,button,textarea,.no-print,.filter-bar{display:none !important}.layout{display:block;margin:0;padding:0}section.lesson,.overview{border:0;padding:0;margin:0}section.lesson{break-before:page}pre{white-space:pre-wrap;background:#f5f5f5;color:black;border:1px solid #ccc}}
+</style>
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+</head>
+<body>
+<div class="topbar no-print">
+  <div><a href="index.html">🏠 전체 24주 커리큘럼 메인</a> &nbsp;|&nbsp; <span style="color:#e2e8f0">Week 23 / 24 · 강건최적화</span></div>
+  <div><a href="week22.html">← Week 22</a> &nbsp;·&nbsp; <a href="week24.html">Week 24 →</a></div>
+</div>
+<header>
+  <div class="meta" style="color:#a9c7d7">STAGE VII · 강건최적화 이론 및 실증 백테스팅 (Robust Optimization & Empirical Research) · WEEK 23</div>
+  <h1>Week 23 · 강건최적화 · Lesson 221–230 (10시간)</h1>
+  <p>이론·증명 심화 → 기초·심화 연습문제 → R 수치검증의 3단계 대학원 진학 대비 학습 모듈</p>
+</header>
+
+<div class="layout">
+  <nav>
+    <strong>Week 23 회차 목차</strong>
+    <div style="margin-top:8px">
+      <a href="#week-top">주차 개요 및 학습표</a>
+      <a href="#lesson221">221. Robust Counterpart의 의미</a>
+<a href="#lesson222">222. Box 제약 대응식 유도</a>
+<a href="#lesson223">223. Ellipsoid 제약 대응식 유도</a>
+<a href="#lesson224">224. Polyhedral 내부 최대화의 LP 표현</a>
+<a href="#lesson225">225. LP Duality로 대응식 유도</a>
+<a href="#lesson226">226. Budgeted 대응식 유도</a>
+<a href="#lesson227">227. Conic Duality 적용 입문</a>
+<a href="#lesson228">228. Price of Robustness</a>
+<a href="#lesson229">229. R 대응식 구현 및 수치 검증</a>
+<a href="#lesson230">230. 주간 종합평가</a>
+    </div>
+    <hr>
+    <button onclick="window.print()" style="width:100%;margin-bottom:6px">인쇄 / PDF 저장</button>
+    <a href="index.html" style="font-size:13px;margin-top:6px">← 전체 24주 목록으로</a>
+  </nav>
+
+  <main>
+    <section class="overview" id="week-top">
+      <div class="meta">WEEK 23 OVERVIEW · GRADUATE PREP EDITION</div>
+      <h2>Week 23 학습 안내 (강건최적화)</h2>
+      <p><strong>[이론적 엄밀성]</strong> Ben-Tal & Nemirovski, Bertsimas & Sim 패러다임에 기반한 명목모형 vs 강건모형 비교, Box·Ellipsoidal·Polyhedral·Budgeted 불확실성 집합의 기하학적 포함관계, LP/Conic Duality 기반 Robust Counterpart 유도 및 Price of Robustness를 완성합니다.</p>
+      <p><strong>[수리최적화 연결]</strong> 최종 연구 프로젝트로 명목 Mean-Variance 모형과 4가지 불확실성 집합 기반 강건 포트폴리오 모형의 통계적 커버리지, 표본외 샤프비율, 회전율(Turnover)·거래비용 및 파라미터 민감도를 Rolling Window 방식으로 통합 검증합니다.</p>
+      <div class="filter-bar no-print">
+        <strong style="font-size:13px;color:#334155">학습 영역 필터:</strong>
+        <button type="button" class="filter-btn active" data-filter="all">전체 보기 (이론+문제+코딩)</button>
+        <button type="button" class="filter-btn" data-filter="theory">📘 이론 정리만</button>
+        <button type="button" class="filter-btn" data-filter="practice">✍️ 연습문제만</button>
+        <button type="button" class="filter-btn" data-filter="coding">💻 R 코딩만</button>
+      </div>
+      <table>
+        <thead><tr><th>회차</th><th>강의 주제</th><th>시간</th><th>상태</th></tr></thead>
+        <tbody><tr><td>221</td><td><a href="#lesson221">Robust Counterpart의 의미</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>222</td><td><a href="#lesson222">Box 제약 대응식 유도</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>223</td><td><a href="#lesson223">Ellipsoid 제약 대응식 유도</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>224</td><td><a href="#lesson224">Polyhedral 내부 최대화의 LP 표현</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>225</td><td><a href="#lesson225">LP Duality로 대응식 유도</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>226</td><td><a href="#lesson226">Budgeted 대응식 유도</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>227</td><td><a href="#lesson227">Conic Duality 적용 입문</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>228</td><td><a href="#lesson228">Price of Robustness</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>229</td><td><a href="#lesson229">R 대응식 구현 및 수치 검증</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>230</td><td><a href="#lesson230">주간 종합평가</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="lesson" id="lesson221" data-title="221. Robust Counterpart의 의미">
+  <div class="meta">WEEK 23 · LESSON 221 · 60분 · 강건최적화 · STAGE VII · 강건최적화 이론 및 실증 백테스팅 (Robust Optimization & Empirical Research)</div>
+  <h2>221. Robust Counterpart의 의미</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Robust counterpart는 전칭 제약을 불확실변수 없는 결정론적 제약으로 바꾸는 동치 모형이다. 내부 sup를 support function 또는 dual로 표현한다.</p>
+      <p>Ben-Tal & Nemirovski, Bertsimas & Sim 패러다임에 기반한 명목모형 vs 강건모형 비교, Box·Ellipsoidal·Polyhedral·Budgeted 불확실성 집합의 기하학적 포함관계, LP/Conic Duality 기반 Robust Counterpart 유도 및 Price of Robustness를 완성합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Box($L_1$ 페널티), Ellipsoidal($L_2$ SOCP 페널티), Polyhedral(LP 쌍대 보조변수), Budgeted($\Gamma$-예산 제약 쌍대 선형화)의 Robust Counterpart 동치 변환을 처음부터 끝까지 완전 유도합니다. 본 회차의 주제인 <strong>Robust Counterpart의 의미</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (강건최적화):</strong> 최종 연구 프로젝트로 명목 Mean-Variance 모형과 4가지 불확실성 집합 기반 강건 포트폴리오 모형의 통계적 커버리지, 표본외 샤프비율, 회전율(Turnover)·거래비용 및 파라미터 민감도를 Rolling Window 방식으로 통합 검증합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">(a+Dz)ᵀx≤b ∀||z||∞≤1은 aᵀx+||Dᵀx||₁≤b와 동치이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>대응식은 근사인가?</p>
+      <details><summary>정답·풀이 확인</summary><p>내부 support를 정확히 유도했고 가정이 충족되면 동치이다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[Robust Counterpart의 의미]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>a&lt;-c(1,1);
+D&lt;-diag(c(.2,.3));
+x&lt;-c(2,3);
+Z&lt;-as.matrix(expand.grid(c(-1,1),c(-1,1)));
+c(worst=sum(a*x)+max(Z%*%(t(D)%*%x)),counterpart=sum(a*x)+sum(abs(t(D)%*%x)))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 미래정보 누출(Look-ahead Bias)이 차단된 Rolling Window 백테스팅 파이프라인, 게이지 분포 기반 목표 커버리지(95%) 반경 보정, 거래비용 차감 누적수익률 및 재현성 메타데이터 로깅을 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="221" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="221">메모 저장</button> <button type="button" data-copy="221">메모 복사</button> <span data-status="221" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson222">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson222" data-title="222. Box 제약 대응식 유도">
+  <div class="meta">WEEK 23 · LESSON 222 · 60분 · 강건최적화 · STAGE VII · 강건최적화 이론 및 실증 백테스팅 (Robust Optimization & Empirical Research)</div>
+  <h2>222. Box 제약 대응식 유도</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Box 대응식 aᵀx+∑|dᵢxᵢ|≤b. 보조변수 tᵢ≥dᵢxᵢ, tᵢ≥-dᵢxᵢ를 두고 aᵀx+∑tᵢ≤b로 선형화할 수 있다.</p>
+      <p>Ben-Tal & Nemirovski, Bertsimas & Sim 패러다임에 기반한 명목모형 vs 강건모형 비교, Box·Ellipsoidal·Polyhedral·Budgeted 불확실성 집합의 기하학적 포함관계, LP/Conic Duality 기반 Robust Counterpart 유도 및 Price of Robustness를 완성합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Box($L_1$ 페널티), Ellipsoidal($L_2$ SOCP 페널티), Polyhedral(LP 쌍대 보조변수), Budgeted($\Gamma$-예산 제약 쌍대 선형화)의 Robust Counterpart 동치 변환을 처음부터 끝까지 완전 유도합니다. 본 회차의 주제인 <strong>Box 제약 대응식 유도</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (강건최적화):</strong> 최종 연구 프로젝트로 명목 Mean-Variance 모형과 4가지 불확실성 집합 기반 강건 포트폴리오 모형의 통계적 커버리지, 표본외 샤프비율, 회전율(Turnover)·거래비용 및 파라미터 민감도를 Rolling Window 방식으로 통합 검증합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">a=(1,1),d=(.2,.3),x≥0이면 1.2x₁+1.3x₂≤b. x=(2,3)의 worst 좌변은 6.3.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>x=(-2,3)도 허용하면 worst 좌변은?</p>
+      <details><summary>정답·풀이 확인</summary><p>명목 1, penalty 1.3, 합 2.3.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[Box 제약 대응식 유도]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>a&lt;-c(1,1);
+d&lt;-c(.2,.3);
+x&lt;-c(2,3);
+c(nominal=sum(a*x),penalty=sum(abs(d*x)),worst=sum(a*x)+sum(abs(d*x)))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 미래정보 누출(Look-ahead Bias)이 차단된 Rolling Window 백테스팅 파이프라인, 게이지 분포 기반 목표 커버리지(95%) 반경 보정, 거래비용 차감 누적수익률 및 재현성 메타데이터 로깅을 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="222" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="222">메모 저장</button> <button type="button" data-copy="222">메모 복사</button> <span data-status="222" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson221">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson223">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson223" data-title="223. Ellipsoid 제약 대응식 유도">
+  <div class="meta">WEEK 23 · LESSON 223 · 60분 · 강건최적화 · STAGE VII · 강건최적화 이론 및 실증 백테스팅 (Robust Optimization & Empirical Research)</div>
+  <h2>223. Ellipsoid 제약 대응식 유도</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Ellipsoid 대응식은 aᵀx+r||Lᵀx||₂≤b이다. 내부 z 최대는 Cauchy–Schwarz와 정렬 벡터로 달성된다. norm 제약이므로 SOCP 형태로 표현할 수 있다.</p>
+      <p>타원형 불확실성 집합 $\mathcal{U}_{\text{ellip}} = \{\hat{a} + Lz : \|z\|_2 \le r\}$ 하에서 선형 제약 $(\hat{a} + Lz)^\top x \le b,\ \forall \|z\|_2 \le r$의 Robust Counterpart는 $\hat{a}^\top x + r\|L^\top x\|_2 \le b$이다. 이는 2차 원뿔 제약(Second-Order Cone Constraint)이므로 전체 문제는 SOCP로 다항시간 내 전역 최적해가 보장된다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[완전 유도 과정]</strong> $\forall \|z\|_2 \le r,\ (\hat{a} + Lz)^\top x \le b \iff \hat{a}^\top x + \sup_{\|z\|_2 \le r} (L^\top x)^\top z \le b$. 쌍대노름 정의($L_2$ 노름은 self-dual)에 의해 $\sup_{\|z\|_2 \le r} (L^\top x)^\top z = r \sup_{\|u\|_2 \le 1} (L^\top x)^\top u = r\|L^\top x\|_2$이므로 대응식은 $\hat{a}^\top x + r\|L^\top x\|_2 \le b$가 된다.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (강건최적화):</strong> 최종 연구 프로젝트로 명목 Mean-Variance 모형과 4가지 불확실성 집합 기반 강건 포트폴리오 모형의 통계적 커버리지, 표본외 샤프비율, 회전율(Turnover)·거래비용 및 파라미터 민감도를 Rolling Window 방식으로 통합 검증합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">a=(1,1),L=diag(.2,.3),x=(2,3),r=1이면 nominal 5, penalty √(.4²+.9²)≈.9849.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>r=2이면 worst 좌변은?</p>
+      <details><summary>정답·풀이 확인</summary><p>5+2√.97≈6.9698.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p>기대수익률 불확실성 $\mu \in \{\hat{\mu} + V^{1/2}z : \|z\|_2 \le r\}$ 하에서 포트폴리오 평균-분산 효용 최대화 $\max_{w \in \Delta} \min_{\mu \in \mathcal{U}} (\mu^\top w - \frac{\gamma}{2} w^\top \Sigma w)$의 Robust Counterpart를 유도하고, $\Sigma = nV$일 때 위험회피계수 $\gamma$와 불확실성 반경 $r$의 역할을 비교하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>내부 최소화는 $\min_{\|z\|_2 \le r} (\hat{\mu} + V^{1/2}z)^\top w = \hat{\mu}^\top w - r\|V^{1/2}w\|_2 = \hat{\mu}^\top w - r\sqrt{w^\top V w}$이다. 따라서 대응식은 $\max_{w \in \Delta} \hat{\mu}^\top w - r\sqrt{w^\top V w} - \frac{\gamma}{2}w^\top \Sigma w$이다. $\Sigma = nV$이면 페널티가 $r\sqrt{w^\top V w} + \frac{\gamma n}{2}(w^\top V w)$로 1차 노름(표준편차) 페널티와 2차 노름(분산) 페널티가 결합되어 극단적 집중 투자를 강하게 억제한다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>a&lt;-c(1,1);
+L&lt;-diag(c(.2,.3));
+x&lt;-c(2,3);
+v&lt;-drop(t(L)%*%x);
+z&lt;-v/sqrt(sum(v^2));
+c(worst=sum(a*x)+sum(v*z),counterpart=sum(a*x)+sqrt(sum(v^2)))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 미래정보 누출(Look-ahead Bias)이 차단된 Rolling Window 백테스팅 파이프라인, 게이지 분포 기반 목표 커버리지(95%) 반경 보정, 거래비용 차감 누적수익률 및 재현성 메타데이터 로깅을 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="223" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="223">메모 저장</button> <button type="button" data-copy="223">메모 복사</button> <span data-status="223" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson222">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson224">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson224" data-title="224. Polyhedral 내부 최대화의 LP 표현">
+  <div class="meta">WEEK 23 · LESSON 224 · 60분 · 강건최적화 · STAGE VII · 강건최적화 이론 및 실증 백테스팅 (Robust Optimization & Empirical Research)</div>
+  <h2>224. Polyhedral 내부 최대화의 LP 표현</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Polyhedral U={z:Az≤d}, z 자유변수이면 내부 max cᵀz s.t. Az≤d는 LP이다. 내부 문제의 feasibility와 유계 최적값을 확인해야 한다.</p>
+      <p>Ben-Tal & Nemirovski, Bertsimas & Sim 패러다임에 기반한 명목모형 vs 강건모형 비교, Box·Ellipsoidal·Polyhedral·Budgeted 불확실성 집합의 기하학적 포함관계, LP/Conic Duality 기반 Robust Counterpart 유도 및 Price of Robustness를 완성합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Box($L_1$ 페널티), Ellipsoidal($L_2$ SOCP 페널티), Polyhedral(LP 쌍대 보조변수), Budgeted($\Gamma$-예산 제약 쌍대 선형화)의 Robust Counterpart 동치 변환을 처음부터 끝까지 완전 유도합니다. 본 회차의 주제인 <strong>Polyhedral 내부 최대화의 LP 표현</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (강건최적화):</strong> 최종 연구 프로젝트로 명목 Mean-Variance 모형과 4가지 불확실성 집합 기반 강건 포트폴리오 모형의 통계적 커버리지, 표본외 샤프비율, 회전율(Turnover)·거래비용 및 파라미터 민감도를 Rolling Window 방식으로 통합 검증합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">z∈[-1,1]²이면 A=[I;-I],d=1. c=(2,-3)의 내부 최대값은 5이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>내부 LP가 unbounded이면 유한 b의 강건 제약을 만족할 수 있는가?</p>
+      <details><summary>정답·풀이 확인</summary><p>해당 결정에서 sup=∞이면 불가능하다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[Polyhedral 내부 최대화의 LP 표현]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>A&lt;-rbind(diag(2),-diag(2));
+d&lt;-rep(1,4);
+Z&lt;-as.matrix(expand.grid(c(-1,1),c(-1,1)));
+c0&lt;-c(2,-3);
+max(Z%*%c0)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 미래정보 누출(Look-ahead Bias)이 차단된 Rolling Window 백테스팅 파이프라인, 게이지 분포 기반 목표 커버리지(95%) 반경 보정, 거래비용 차감 누적수익률 및 재현성 메타데이터 로깅을 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="224" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="224">메모 저장</button> <button type="button" data-copy="224">메모 복사</button> <span data-status="224" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson223">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson225">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson225" data-title="225. LP Duality로 대응식 유도">
+  <div class="meta">WEEK 23 · LESSON 225 · 60분 · 강건최적화 · STAGE VII · 강건최적화 이론 및 실증 백테스팅 (Robust Optimization & Empirical Research)</div>
+  <h2>225. LP Duality로 대응식 유도</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>내부 max_{Az≤d} cᵀz의 dual은 min_{λ≥0,Aᵀλ=c} dᵀλ (z 자유변수). feasible이고 유한 최적값이면 LP 강한 쌍대성으로 동일하다. 따라서 aᵀx+dᵀλ≤b, Aᵀλ=Dᵀx, λ≥0가 대응식이다.</p>
+      <p>Ben-Tal & Nemirovski, Bertsimas & Sim 패러다임에 기반한 명목모형 vs 강건모형 비교, Box·Ellipsoidal·Polyhedral·Budgeted 불확실성 집합의 기하학적 포함관계, LP/Conic Duality 기반 Robust Counterpart 유도 및 Price of Robustness를 완성합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Box($L_1$ 페널티), Ellipsoidal($L_2$ SOCP 페널티), Polyhedral(LP 쌍대 보조변수), Budgeted($\Gamma$-예산 제약 쌍대 선형화)의 Robust Counterpart 동치 변환을 처음부터 끝까지 완전 유도합니다. 본 회차의 주제인 <strong>LP Duality로 대응식 유도</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (강건최적화):</strong> 최종 연구 프로젝트로 명목 Mean-Variance 모형과 4가지 불확실성 집합 기반 강건 포트폴리오 모형의 통계적 커버리지, 표본외 샤프비율, 회전율(Turnover)·거래비용 및 파라미터 민감도를 Rolling Window 방식으로 통합 검증합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">A=[I;-I],c=(2,-3)에서 λ=(2,0,0,3)는 Aᵀλ=c, 값 5. z=(1,-1)의 primal 값과 같아 최적성 인증.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>z가 비음수로 제한되면 dual 등식은 어떻게 달라지는가?</p>
+      <details><summary>정답·풀이 확인</summary><p>Aᵀλ≥c로 바뀐다(나머지 조건 동일).</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[LP Duality로 대응식 유도]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>A&lt;-rbind(diag(2),-diag(2));
+l&lt;-c(2,0,0,3);
+z&lt;-c(1,-1);
+c0&lt;-c(2,-3);
+c(primal=sum(c0*z),dual=sum(l),residual=max(abs(t(A)%*%l-c0)))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 미래정보 누출(Look-ahead Bias)이 차단된 Rolling Window 백테스팅 파이프라인, 게이지 분포 기반 목표 커버리지(95%) 반경 보정, 거래비용 차감 누적수익률 및 재현성 메타데이터 로깅을 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="225" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="225">메모 저장</button> <button type="button" data-copy="225">메모 복사</button> <span data-status="225" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson224">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson226">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson226" data-title="226. Budgeted 대응식 유도">
+  <div class="meta">WEEK 23 · LESSON 226 · 60분 · 강건최적화 · STAGE VII · 강건최적화 이론 및 실증 백테스팅 (Robust Optimization & Empirical Research)</div>
+  <h2>226. Budgeted 대응식 유도</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Budgeted support는 max ∑vᵢsᵢ s.t. 0≤sᵢ≤1,∑sᵢ≤Γ, vᵢ=|cᵢ|이다. dual은 min Γπ+∑ρᵢ s.t. π+ρᵢ≥vᵢ, π,ρ≥0. 이 변환으로 선형 대응식을 얻는다.</p>
+      <p>Bertsimas & Sim(2004)의 Budgeted 불확실성 집합 $\mathcal{U}_{\Gamma} = \{u : u_i = \hat{u}_i + d_i z_i,\ |z_i| \le 1,\ \sum_{i=1}^n |z_i| \le \Gamma\}$는 모든 모수가 동시에 최악으로 변하는 Box($\Gamma=n$)의 과도한 보수성을 완화하면서 LP 선형 구조를 그대로 유지한다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[LP 쌍대성을 이용한 Robust Counterpart 완전 유도]</strong> 고정된 $x$에 대해 내부 최악 편차는 $\max_{z} \sum_{i=1}^n (d_i x_i) z_i$ s.t. $-1 \le z_i \le 1,\ \sum_{i=1}^n |z_i| \le \Gamma$이며, $v_i = |d_i x_i|$로 치환하면 $\max_{0 \le s_i \le 1,\ \sum s_i \le \Gamma} \sum_{i=1}^n v_i s_i$와 동치이다. 이 유계 LP의 쌍대문제는 $\min_{\pi \ge 0,\ \rho_i \ge 0} \Gamma \pi + \sum_{i=1}^n \rho_i$ s.t. $\pi + \rho_i \ge v_i$이다. LP 강한 쌍대성에 의해 원문제 제약은 보조변수 $(\pi, \rho, y)$를 도입한 선형 제약집합 $\hat{u}^\top x + \Gamma\pi + \sum_{i=1}^n \rho_i \le b$, $\pi + \rho_i \ge d_i y_i$, $-y_i \le x_i \le y_i$, $\pi, \rho_i, y_i \ge 0$과 완전히 동치이다.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (강건최적화):</strong> 최종 연구 프로젝트로 명목 Mean-Variance 모형과 4가지 불확실성 집합 기반 강건 포트폴리오 모형의 통계적 커버리지, 표본외 샤프비율, 회전율(Turnover)·거래비용 및 파라미터 민감도를 Rolling Window 방식으로 통합 검증합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">v=(5,3,1),Γ=1.5에서 π=3,ρ=(2,0,0) → dual=6.5; primal s=(1,.5,0)도 6.5.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>Γ=1, v=(5,3,1)에서 π=3,ρ=(2,0,0)의 값은?</p>
+      <details><summary>정답·풀이 확인</summary><p>3+2=5. primal 최대 5와 동일.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p>차원 $n=4$, 명목 계수 $\hat{u}=(2,2,2,2)$, 반폭 $d=(1,1,1,1)$, 결정변수 $x=(1,1,1,1)$일 때 예산 모수 $\Gamma = 0, 1.5, 4$ 각각에 대한 최악 좌변값과 최적 쌍대변수 $(\pi^*, \rho^*)$를 구하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>명목값은 $\hat{u}^\top x = 8$, $v = (1,1,1,1)$이다. (1) $\Gamma=0$: 페널티 $0$, 최악값 $8$ ($\pi^*=1, \rho^*=0$). (2) $\Gamma=1.5$: 페널티 $1.5$, 최악값 $9.5$ ($\pi^*=1, \rho^*=0$). (3) $\Gamma=4$: Box와 동일하며 페널티 $4$, 최악값 $12$ ($\pi^*=1, \rho^*=0$).</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>v&lt;-c(5,3,1);
+G&lt;-1.5;
+pi0&lt;-3;
+rho&lt;-pmax(v-pi0,0);
+c(primal=sum(v*c(1,.5,0)),dual=G*pi0+sum(rho))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 미래정보 누출(Look-ahead Bias)이 차단된 Rolling Window 백테스팅 파이프라인, 게이지 분포 기반 목표 커버리지(95%) 반경 보정, 거래비용 차감 누적수익률 및 재현성 메타데이터 로깅을 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="226" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="226">메모 저장</button> <button type="button" data-copy="226">메모 복사</button> <span data-status="226" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson225">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson227">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson227" data-title="227. Conic Duality 적용 입문">
+  <div class="meta">WEEK 23 · LESSON 227 · 60분 · 강건최적화 · STAGE VII · 강건최적화 이론 및 실증 백테스팅 (Robust Optimization & Empirical Research)</div>
+  <h2>227. Conic Duality 적용 입문</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Conic duality는 K의 dual cone K*를 통해 cone 제약의 multiplier를 표현한다. 한 표준형 min cᵀx s.t. Ax=b,x∈K의 dual은 max bᵀy s.t. c-Aᵀy∈K*. 강한 쌍대성에는 적절한 정칙성이 필요하다.</p>
+      <p>Ben-Tal & Nemirovski, Bertsimas & Sim 패러다임에 기반한 명목모형 vs 강건모형 비교, Box·Ellipsoidal·Polyhedral·Budgeted 불확실성 집합의 기하학적 포함관계, LP/Conic Duality 기반 Robust Counterpart 유도 및 Price of Robustness를 완성합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Box($L_1$ 페널티), Ellipsoidal($L_2$ SOCP 페널티), Polyhedral(LP 쌍대 보조변수), Budgeted($\Gamma$-예산 제약 쌍대 선형화)의 Robust Counterpart 동치 변환을 처음부터 끝까지 완전 유도합니다. 본 회차의 주제인 <strong>Conic Duality 적용 입문</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (강건최적화):</strong> 최종 연구 프로젝트로 명목 Mean-Variance 모형과 4가지 불확실성 집합 기반 강건 포트폴리오 모형의 통계적 커버리지, 표본외 샤프비율, 회전율(Turnover)·거래비용 및 파라미터 민감도를 Rolling Window 방식으로 통합 검증합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">K=R²₊, min x₁+2x₂ s.t. x₁+x₂=1이면 primal (1,0), 값 1. dual y≤1,y≤2로 max y=1.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>K가 PSD cone이면 dual cone은?</p>
+      <details><summary>정답·풀이 확인</summary><p>대칭행렬의 trace 내적에서 PSD cone 자체(self-dual)이다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[Conic Duality 적용 입문]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>c0&lt;-c(1,2);
+x&lt;-c(1,0);
+y&lt;-1;
+c(primal=sum(c0*x),dual=y,slack=c0-y)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 미래정보 누출(Look-ahead Bias)이 차단된 Rolling Window 백테스팅 파이프라인, 게이지 분포 기반 목표 커버리지(95%) 반경 보정, 거래비용 차감 누적수익률 및 재현성 메타데이터 로깅을 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="227" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="227">메모 저장</button> <button type="button" data-copy="227">메모 복사</button> <span data-status="227" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson226">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson228">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson228" data-title="228. Price of Robustness">
+  <div class="meta">WEEK 23 · LESSON 228 · 60분 · 강건최적화 · STAGE VII · 강건최적화 이론 및 실증 백테스팅 (Robust Optimization & Empirical Research)</div>
+  <h2>228. Price of Robustness</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Price of Robustness는 명목 기준 대비 강건성 확보 비용을 측정한다. 최대화에서 명목값이 양수이고 같은 목적함수이면 (v_nom-v_rob)/v_nom으로 상대 비용을 정의할 수 있다. 0 또는 음수 기준에서는 절대 차이 등을 사용한다.</p>
+      <p>Ben-Tal & Nemirovski, Bertsimas & Sim 패러다임에 기반한 명목모형 vs 강건모형 비교, Box·Ellipsoidal·Polyhedral·Budgeted 불확실성 집합의 기하학적 포함관계, LP/Conic Duality 기반 Robust Counterpart 유도 및 Price of Robustness를 완성합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Box($L_1$ 페널티), Ellipsoidal($L_2$ SOCP 페널티), Polyhedral(LP 쌍대 보조변수), Budgeted($\Gamma$-예산 제약 쌍대 선형화)의 Robust Counterpart 동치 변환을 처음부터 끝까지 완전 유도합니다. 본 회차의 주제인 <strong>Price of Robustness</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (강건최적화):</strong> 최종 연구 프로젝트로 명목 Mean-Variance 모형과 4가지 불확실성 집합 기반 강건 포트폴리오 모형의 통계적 커버리지, 표본외 샤프비율, 회전율(Turnover)·거래비용 및 파라미터 민감도를 Rolling Window 방식으로 통합 검증합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">v_nom=100,v_rob=80이면 20%이다. worst-case 성과 개선과 별도로 평가한다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>v_nom=0이면 상대 비용을 그대로 정의할 수 있는가?</p>
+      <details><summary>정답·풀이 확인</summary><p>아니다. 분모 0이므로 절대 차이 또는 다른 기준이 필요하다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[Price of Robustness]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>v0&lt;-100;
+d&lt;-seq(0,.5,.05);
+vr&lt;-v0/(1+d);
+plot(d,(v0-vr)/v0,type='b')</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 미래정보 누출(Look-ahead Bias)이 차단된 Rolling Window 백테스팅 파이프라인, 게이지 분포 기반 목표 커버리지(95%) 반경 보정, 거래비용 차감 누적수익률 및 재현성 메타데이터 로깅을 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="228" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="228">메모 저장</button> <button type="button" data-copy="228">메모 복사</button> <span data-status="228" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson227">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson229">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson229" data-title="229. R 대응식 구현 및 수치 검증">
+  <div class="meta">WEEK 23 · LESSON 229 · 60분 · 강건최적화 · STAGE VII · 강건최적화 이론 및 실증 백테스팅 (Robust Optimization & Empirical Research)</div>
+  <h2>229. R 대응식 구현 및 수치 검증</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>강건 대응식은 내부 worst-case의 독립적 계산과 비교하여 구현을 검증한다. box는 꼭짓점 열거, ellipsoid는 정렬 벡터, budget은 정렬 공식 또는 LP를 이용한다.</p>
+      <p>Ben-Tal & Nemirovski, Bertsimas & Sim 패러다임에 기반한 명목모형 vs 강건모형 비교, Box·Ellipsoidal·Polyhedral·Budgeted 불확실성 집합의 기하학적 포함관계, LP/Conic Duality 기반 Robust Counterpart 유도 및 Price of Robustness를 완성합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Box($L_1$ 페널티), Ellipsoidal($L_2$ SOCP 페널티), Polyhedral(LP 쌍대 보조변수), Budgeted($\Gamma$-예산 제약 쌍대 선형화)의 Robust Counterpart 동치 변환을 처음부터 끝까지 완전 유도합니다. 본 회차의 주제인 <strong>R 대응식 구현 및 수치 검증</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (강건최적화):</strong> 최종 연구 프로젝트로 명목 Mean-Variance 모형과 4가지 불확실성 집합 기반 강건 포트폴리오 모형의 통계적 커버리지, 표본외 샤프비율, 회전율(Turnover)·거래비용 및 파라미터 민감도를 Rolling Window 방식으로 통합 검증합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">c=(2,-3), box support=5, ball=√13, Γ=1 support=3. 같은 c에 대해 각 집합의 대응식을 비교한다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>원판 격자 결과와 공식 사이의 작은 차이는 무엇 때문인가?</p>
+      <details><summary>정답·풀이 확인</summary><p>각도 이산화와 부동소수점 오차. 격자가 exact maximizer를 포함하지 않을 수 있다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[R 대응식 구현 및 수치 검증]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>c0&lt;-c(2,-3);
+Z&lt;-as.matrix(expand.grid(c(-1,1),c(-1,1)));
+a&lt;-seq(0,2*pi,length.out=10001);
+B&lt;-rbind(cos(a),sin(a));
+V&lt;-rbind(c(1,0),c(-1,0),c(0,1),c(0,-1));
+rbind(box=c(max(Z%*%c0),sum(abs(c0))),ball=c(max(c0%*%B),sqrt(sum(c0^2))),budget=c(max(V%*%c0),max(abs(c0))))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> 미래정보 누출(Look-ahead Bias)이 차단된 Rolling Window 백테스팅 파이프라인, 게이지 분포 기반 목표 커버리지(95%) 반경 보정, 거래비용 차감 누적수익률 및 재현성 메타데이터 로깅을 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="229" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="229">메모 저장</button> <button type="button" data-copy="229">메모 복사</button> <span data-status="229" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson228">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson230">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson230" data-title="230. 주간 종합평가">
+  <div class="meta">WEEK 23 · LESSON 230 · 60분 · 강건최적화 종합평가 · STAGE VII · 강건최적화 이론 및 실증 백테스팅 (Robust Optimization & Empirical Research)</div>
+  <h2>230. 주간 종합평가</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 자격시험 대비 종합평가</span>
+    <span class="pill">📘 이론·증명 35분</span>
+    <span class="pill">✍️ 종합 문제풀이</span>
+    <span class="pill">💻 R 통합 검증 15분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 주간 이론 복습 및 대학원 수준 평가 기준</h3>
+    <div class="note">
+      이번 주(<strong>Week 23 · 강건최적화</strong>)에 학습한 9개 회차의 정의, 정리의 가정(충분조건 vs 필요조건), 증명 구조를 백지에 복기한 뒤 아래 종합문제를 풀이하십시오.
+    </div>
+    <div class="proof-box">
+      <strong>단계 심화 체크포인트:</strong> Box($L_1$ 페널티), Ellipsoidal($L_2$ SOCP 페널티), Polyhedral(LP 쌍대 보조변수), Budgeted($\Gamma$-예산 제약 쌍대 선형화)의 Robust Counterpart 동치 변환을 처음부터 끝까지 완전 유도합니다.
+    </div>
+    <p>정의·성립조건 25점, 계산·유도 35점, R 구현 25점, 해석 15점. 80점 이상을 다음 단계 진입의 권장 기준으로 한다. 이 점수는 자동 채점하지 않으며 실제 채점 후 학습 기록에 반영한다.</p>
+    
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 주간 종합 연습문제 (회차별 인출 평가)</h3>
+    <div class="exercise"><p><strong>Lesson 221 · Robust Counterpart의 의미</strong></p><p>대응식은 근사인가?</p><details><summary>정답 및 해설</summary><p>내부 support를 정확히 유도했고 가정이 충족되면 동치이다.</p></details></div><div class="exercise"><p><strong>Lesson 222 · Box 제약 대응식 유도</strong></p><p>x=(-2,3)도 허용하면 worst 좌변은?</p><details><summary>정답 및 해설</summary><p>명목 1, penalty 1.3, 합 2.3.</p></details></div><div class="exercise"><p><strong>Lesson 223 · Ellipsoid 제약 대응식 유도</strong></p><p>r=2이면 worst 좌변은?</p><details><summary>정답 및 해설</summary><p>5+2√.97≈6.9698.</p></details></div><div class="exercise"><p><strong>Lesson 224 · Polyhedral 내부 최대화의 LP 표현</strong></p><p>내부 LP가 unbounded이면 유한 b의 강건 제약을 만족할 수 있는가?</p><details><summary>정답 및 해설</summary><p>해당 결정에서 sup=∞이면 불가능하다.</p></details></div><div class="exercise"><p><strong>Lesson 225 · LP Duality로 대응식 유도</strong></p><p>z가 비음수로 제한되면 dual 등식은 어떻게 달라지는가?</p><details><summary>정답 및 해설</summary><p>Aᵀλ≥c로 바뀐다(나머지 조건 동일).</p></details></div><div class="exercise"><p><strong>Lesson 226 · Budgeted 대응식 유도</strong></p><p>Γ=1, v=(5,3,1)에서 π=3,ρ=(2,0,0)의 값은?</p><details><summary>정답 및 해설</summary><p>3+2=5. primal 최대 5와 동일.</p></details></div><div class="exercise"><p><strong>Lesson 227 · Conic Duality 적용 입문</strong></p><p>K가 PSD cone이면 dual cone은?</p><details><summary>정답 및 해설</summary><p>대칭행렬의 trace 내적에서 PSD cone 자체(self-dual)이다.</p></details></div><div class="exercise"><p><strong>Lesson 228 · Price of Robustness</strong></p><p>v_nom=0이면 상대 비용을 그대로 정의할 수 있는가?</p><details><summary>정답 및 해설</summary><p>아니다. 분모 0이므로 절대 차이 또는 다른 기준이 필요하다.</p></details></div><div class="exercise"><p><strong>Lesson 229 · R 대응식 구현 및 수치 검증</strong></p><p>원판 격자 결과와 공식 사이의 작은 차이는 무엇 때문인가?</p><details><summary>정답 및 해설</summary><p>각도 이산화와 부동소수점 오차. 격자가 exact maximizer를 포함하지 않을 수 있다.</p></details></div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 통합 코딩 검증</h3>
+    <p>이번 주 마지막 실습을 빈 스크립트에서 재구현하고 입력값을 하나 바꾸어 결과가 변하는 이유를 설명한다.</p><details><summary>참고 코드</summary><pre><code>c0&lt;-c(2,-3);
+Z&lt;-as.matrix(expand.grid(c(-1,1),c(-1,1)));
+a&lt;-seq(0,2*pi,length.out=10001);
+B&lt;-rbind(cos(a),sin(a));
+V&lt;-rbind(c(1,0),c(-1,0),c(0,1),c(0,-1));
+rbind(box=c(max(Z%*%c0),sum(abs(c0))),ball=c(max(c0%*%B),sqrt(sum(c0^2))),budget=c(max(V%*%c0),max(abs(c0))))</code></pre></details>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="230" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="230">메모 저장</button> <button type="button" data-copy="230">메모 복사</button> <span data-status="230" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson229">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="week24.html">다음 주차 (Week 24) →</a>
+  </div>
+</section>
+  </main>
+</div>
+
+<footer>수학·R·강건최적화 통합 교재 · Week 23 (강건최적화) · Graduate Prep Edition</footer>
+
+<script>
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();
+    if(!document.execCommand('copy'))throw Error('copy failed');a.remove()
+  }
+}
+document.querySelectorAll('pre').forEach(p=>{
+  const bar=document.createElement('div');bar.className='codebar';
+  const b=document.createElement('button');b.textContent='R 코드 복사';
+  b.onclick=async()=>{try{await copyText(p.innerText);b.textContent='복사 완료'}catch(e){b.textContent='직접 선택하여 복사'}};
+  bar.append(b);p.before(bar)
+});
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('.cat-block').forEach(blk=>{
+      if(f==='all' || blk.dataset.category===f) blk.classList.remove('hidden-cat');
+      else blk.classList.add('hidden-cat');
+    });
+  };
+});
+document.querySelectorAll('[data-note]').forEach(t=>{
+  const n=t.dataset.note,key='math-r-course-lesson-'+n;
+  const status=document.querySelector('[data-status="'+n+'"]');
+  try{t.value=localStorage.getItem(key)||''}catch(e){}
+  document.querySelector('[data-save="'+n+'"]').onclick=()=>{try{localStorage.setItem(key,t.value);status.textContent='저장됨'}catch(e){status.textContent='저장 불가: 직접 복사하세요'}};
+  document.querySelector('[data-copy="'+n+'"]').onclick=async()=>{try{await copyText(t.value);status.textContent='복사 완료'}catch(e){status.textContent='직접 복사하세요'}};
+});
+
+</script>
+</body>
+</html>

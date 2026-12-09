@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 11 · 확률 | 수학·R·강건최적화 통합 교재</title>
+<style>
+:root{--bg:#f4f6fa;--paper:#fff;--ink:#172538;--muted:#64748b;--line:#dce3eb;--accent:#12685e;--blue:#244f87;--amber:#b45309;--purple:#5b21b6;--crimson:#991b1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 system-ui,'Malgun Gothic',sans-serif}
+header{background:#142d45;color:white;padding:36px max(24px,calc((100vw - 1280px)/2))}
+header h1{font-size:clamp(24px,3.6vw,36px);line-height:1.35;margin:8px 0}
+header p{margin:0;color:#c9d9e6}
+.topbar{background:#0f2234;border-bottom:1px solid #243f59;padding:10px max(24px,calc((100vw - 1280px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.topbar a{color:#9fd3c7;text-decoration:none;font-weight:600}
+.topbar a:hover{text-decoration:underline}
+.layout{max-width:1300px;margin:24px auto;display:grid;grid-template-columns:275px minmax(0,1fr);gap:24px;padding:0 20px}
+nav{position:sticky;top:16px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;max-height:90vh;overflow:auto}
+nav a{display:block;color:var(--blue);text-decoration:none;padding:5px 0;font-size:14px;line-height:1.45}
+nav a:hover{text-decoration:underline}
+main{min-width:0}
+section.lesson,.overview{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(22px,3.5vw,40px);margin-bottom:26px}
+h2{font-size:25px;line-height:1.4;border-bottom:2px solid var(--accent);padding-bottom:10px;margin-top:6px}
+h3{font-size:20px;margin-top:30px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px}
+h4{font-size:16px;margin:16px 0 6px;color:#1e293b}
+p{margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{background:#edf3f7}
+pre{background:#152638;color:#e5eef8;overflow:auto;padding:18px;border-radius:8px;font:14px/1.65 Consolas,monospace;margin:10px 0}
+code{font-family:Consolas,monospace}
+p code,td code,li code{background:#eaf0f5;padding:2px 5px;border-radius:3px}
+.formula{background:#f0f6f5;padding:14px 18px;border-left:4px solid var(--accent);font-family:Cambria,'Times New Roman',serif;font-size:18px;overflow:auto;white-space:pre-wrap;margin:10px 0}
+.note{border-left:4px solid var(--blue);background:#edf3fb;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.proof-box{border-left:4px solid var(--accent);background:#f3faf8;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.theory-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:15px 18px;margin:10px 0}
+.code-guide{background:#f5f3ff;border-left:4px solid var(--purple);padding:13px 16px;border-radius:0 8px 8px 0;margin-top:12px;font-size:14.5px}
+.code-guide ul{margin:6px 0 0;padding-left:20px}
+.meta{color:var(--muted);font-size:13px;letter-spacing:.04em}
+.pill{display:inline-block;border:1px solid var(--line);background:#f8fafc;border-radius:20px;padding:3px 12px;font-size:13px;margin:4px 6px 4px 0}
+.pill-grad{background:#eef2ff;border-color:#c7d2fe;color:#3730a3;font-weight:600}
+details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0;background:#fcfdfe}
+summary{cursor:pointer;font-weight:600;color:var(--blue)}
+button{cursor:pointer;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;color:var(--blue)}
+button:hover{background:#f1f5f9}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;align-items:center}
+.filter-bar button.active{background:var(--blue);color:white;border-color:var(--blue);font-weight:600}
+.codebar{display:flex;justify-content:flex-end;margin-bottom:-6px}
+.exercise{border:1px solid #e2e8f0;background:#fffbeb;border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.exercise-grad{border:1px solid #fecaca;background:#fef2f2;border-left:4px solid var(--crimson);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.ex-badge{display:inline-block;font-size:12px;font-weight:700;color:var(--amber);text-transform:uppercase;margin-bottom:4px}
+.ex-badge-grad{display:inline-block;font-size:12px;font-weight:700;color:var(--crimson);text-transform:uppercase;margin-bottom:4px}
+textarea{width:100%;min-height:95px;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit}
+svg{max-width:100%;height:auto;display:block;margin:16px auto}
+.lesson-footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.lesson-footer a{color:var(--blue);text-decoration:none;font-weight:600}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+.hidden-cat{display:none !important}
+@media(max-width:820px){.layout{display:block;padding:0 12px}nav{position:static;margin-bottom:16px;max-height:none}header{padding:24px 16px}table{display:block;overflow:auto}}
+@media print{body{background:white;font-size:11pt}.topbar,nav,button,textarea,.no-print,.filter-bar{display:none !important}.layout{display:block;margin:0;padding:0}section.lesson,.overview{border:0;padding:0;margin:0}section.lesson{break-before:page}pre{white-space:pre-wrap;background:#f5f5f5;color:black;border:1px solid #ccc}}
+</style>
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+</head>
+<body>
+<div class="topbar no-print">
+  <div><a href="index.html">🏠 전체 24주 커리큘럼 메인</a> &nbsp;|&nbsp; <span style="color:#e2e8f0">Week 11 / 24 · 확률</span></div>
+  <div><a href="week10.html">← Week 10</a> &nbsp;·&nbsp; <a href="week12.html">Week 12 →</a></div>
+</div>
+<header>
+  <div class="meta" style="color:#a9c7d7">STAGE IV · 측도론적 확률 직관 및 수리통계학 (Probability & Mathematical Statistics) · WEEK 11</div>
+  <h1>Week 11 · 확률·수리통계 · Lesson 101–110 (10시간)</h1>
+  <p>이론·증명 심화 → 기초·심화 연습문제 → R 수치검증의 3단계 대학원 진학 대비 학습 모듈</p>
+</header>
+
+<div class="layout">
+  <nav>
+    <strong>Week 11 회차 목차</strong>
+    <div style="margin-top:8px">
+      <a href="#week-top">주차 개요 및 학습표</a>
+      <a href="#lesson101">101. 기댓값의 정의와 성질</a>
+<a href="#lesson102">102. 분산의 정의와 유도</a>
+<a href="#lesson103">103. 적률과 표준편차</a>
+<a href="#lesson104">104. 결합분포와 주변분포</a>
+<a href="#lesson105">105. 조건부분포</a>
+<a href="#lesson106">106. 공분산과 상관계수</a>
+<a href="#lesson107">107. 선형결합의 평균과 분산</a>
+<a href="#lesson108">108. 다변량 정규분포</a>
+<a href="#lesson109">109. R 포트폴리오 공분산 실습</a>
+<a href="#lesson110">110. 주간 종합평가</a>
+    </div>
+    <hr>
+    <button onclick="window.print()" style="width:100%;margin-bottom:6px">인쇄 / PDF 저장</button>
+    <a href="index.html" style="font-size:13px;margin-top:6px">← 전체 24주 목록으로</a>
+  </nav>
+
+  <main>
+    <section class="overview" id="week-top">
+      <div class="meta">WEEK 11 OVERVIEW · GRADUATE PREP EDITION</div>
+      <h2>Week 11 학습 안내 (확률)</h2>
+      <p><strong>[이론적 엄밀성]</strong> 확률공간 $(\Omega, \mathcal{F}, \mathbb{P})$, 조건부 기댓값과 베이즈 갱신, 다변량 정규분포, 대수의 법칙(WLLN/SLLN), 중심극한정리(CLT), 최우추정(MLE)의 점근적 정규성 및 다변량 신뢰타원을 정식화합니다.</p>
+      <p><strong>[수리최적화 연결]</strong> 확률적 위험(Risk, $\Sigma$)과 모수 추정 불확실성(Parameter Uncertainty, $\text{Var}(\hat{\mu}) = \Sigma/n$ 또는 HAC 장기공분산 $V_{\text{HAC}}$)을 엄밀히 분리하여, 강건최적화 불확실성 집합의 통계적 보정(Statistical Calibration) 근거를 마련합니다.</p>
+      <div class="filter-bar no-print">
+        <strong style="font-size:13px;color:#334155">학습 영역 필터:</strong>
+        <button type="button" class="filter-btn active" data-filter="all">전체 보기 (이론+문제+코딩)</button>
+        <button type="button" class="filter-btn" data-filter="theory">📘 이론 정리만</button>
+        <button type="button" class="filter-btn" data-filter="practice">✍️ 연습문제만</button>
+        <button type="button" class="filter-btn" data-filter="coding">💻 R 코딩만</button>
+      </div>
+      <table>
+        <thead><tr><th>회차</th><th>강의 주제</th><th>시간</th><th>상태</th></tr></thead>
+        <tbody><tr><td>101</td><td><a href="#lesson101">기댓값의 정의와 성질</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>102</td><td><a href="#lesson102">분산의 정의와 유도</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>103</td><td><a href="#lesson103">적률과 표준편차</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>104</td><td><a href="#lesson104">결합분포와 주변분포</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>105</td><td><a href="#lesson105">조건부분포</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>106</td><td><a href="#lesson106">공분산과 상관계수</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>107</td><td><a href="#lesson107">선형결합의 평균과 분산</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>108</td><td><a href="#lesson108">다변량 정규분포</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>109</td><td><a href="#lesson109">R 포트폴리오 공분산 실습</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>110</td><td><a href="#lesson110">주간 종합평가</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="lesson" id="lesson101" data-title="101. 기댓값의 정의와 성질">
+  <div class="meta">WEEK 11 · LESSON 101 · 60분 · 확률 · STAGE IV · 측도론적 확률 직관 및 수리통계학 (Probability & Mathematical Statistics)</div>
+  <h2>101. 기댓값의 정의와 성질</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>이산 기댓값 E[X]=∑xp(x), 연속 기댓값은 ∫xf(x)dx(존재 조건 필요)이다. E[aX+bY]=aE[X]+bE[Y]는 독립성 없이 성립한다.</p>
+      <p>확률공간 $(\Omega, \mathcal{F}, \mathbb{P})$, 조건부 기댓값과 베이즈 갱신, 다변량 정규분포, 대수의 법칙(WLLN/SLLN), 중심극한정리(CLT), 최우추정(MLE)의 점근적 정규성 및 다변량 신뢰타원을 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 분산 분해 공식, 선형결합의 공분산 $\text{Var}(w^\top X) = w^\top \Sigma w$, 표본분산 $s^2$의 불편성($\mathbb{E}[s^2]=\sigma^2$), 그리고 Mahalanobis 거리 $(\hat{\mu}-\mu)^\top V^{-1}(\hat{\mu}-\mu) \sim \chi^2_d$ 분포 유도를 수행합니다. 본 회차의 주제인 <strong>기댓값의 정의와 성질</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (확률):</strong> 확률적 위험(Risk, $\Sigma$)과 모수 추정 불확실성(Parameter Uncertainty, $\text{Var}(\hat{\mu}) = \Sigma/n$ 또는 HAC 장기공분산 $V_{\text{HAC}}$)을 엄밀히 분리하여, 강건최적화 불확실성 집합의 통계적 보정(Statistical Calibration) 근거를 마련합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">수익률 -.1,.2의 확률 .4,.6이면 평균 -.04+.12=.08. 평균은 반드시 가능한 개별 결과일 필요는 없다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>수익률 -.2,.1,.3 확률 .2,.5,.3의 기대수익률은?</p>
+      <details><summary>정답·풀이 확인</summary><p>-.04+.05+.09=.10.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[기댓값의 정의와 성질]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-c(-.1,.2);
+p&lt;-c(.4,.6);
+sum(x*p)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> IID 가정이 깨지는 자기상관 시계열(AR(1))에서 표본평균의 분산 팽창을 Monte Carlo 시뮬레이션으로 검증하고 Newey–West(Bartlett) HAC 추정량과 Block Bootstrap을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="101" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="101">메모 저장</button> <button type="button" data-copy="101">메모 복사</button> <span data-status="101" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson102">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson102" data-title="102. 분산의 정의와 유도">
+  <div class="meta">WEEK 11 · LESSON 102 · 60분 · 확률 · STAGE IV · 측도론적 확률 직관 및 수리통계학 (Probability & Mathematical Statistics)</div>
+  <h2>102. 분산의 정의와 유도</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Var(X)=E[(X-μ)²]=E[X²]-μ². 전개하면 E[X²]-2μE[X]+μ²이다. 확률은 가중치로 한 번만 곱한다.</p>
+      <p>확률공간 $(\Omega, \mathcal{F}, \mathbb{P})$, 조건부 기댓값과 베이즈 갱신, 다변량 정규분포, 대수의 법칙(WLLN/SLLN), 중심극한정리(CLT), 최우추정(MLE)의 점근적 정규성 및 다변량 신뢰타원을 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 분산 분해 공식, 선형결합의 공분산 $\text{Var}(w^\top X) = w^\top \Sigma w$, 표본분산 $s^2$의 불편성($\mathbb{E}[s^2]=\sigma^2$), 그리고 Mahalanobis 거리 $(\hat{\mu}-\mu)^\top V^{-1}(\hat{\mu}-\mu) \sim \chi^2_d$ 분포 유도를 수행합니다. 본 회차의 주제인 <strong>분산의 정의와 유도</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (확률):</strong> 확률적 위험(Risk, $\Sigma$)과 모수 추정 불확실성(Parameter Uncertainty, $\text{Var}(\hat{\mu}) = \Sigma/n$ 또는 HAC 장기공분산 $V_{\text{HAC}}$)을 엄밀히 분리하여, 강건최적화 불확실성 집합의 통계적 보정(Statistical Calibration) 근거를 마련합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">X=-.1,.2, p=.4,.6, μ=.08이면 Var=.4(.18²)+.6(.12²)=.0216.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>X=0,2의 확률이 각각 .5일 때 평균과 분산은?</p>
+      <details><summary>정답·풀이 확인</summary><p>평균 1, 분산 1.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[분산의 정의와 유도]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-c(-.1,.2);
+p&lt;-c(.4,.6);
+mu&lt;-sum(x*p);
+c(definition=sum(p*(x-mu)^2),identity=sum(p*x^2)-mu^2)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> IID 가정이 깨지는 자기상관 시계열(AR(1))에서 표본평균의 분산 팽창을 Monte Carlo 시뮬레이션으로 검증하고 Newey–West(Bartlett) HAC 추정량과 Block Bootstrap을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="102" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="102">메모 저장</button> <button type="button" data-copy="102">메모 복사</button> <span data-status="102" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson101">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson103">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson103" data-title="103. 적률과 표준편차">
+  <div class="meta">WEEK 11 · LESSON 103 · 60분 · 확률 · STAGE IV · 측도론적 확률 직관 및 수리통계학 (Probability & Mathematical Statistics)</div>
+  <h2>103. 적률과 표준편차</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>k차 원점적률은 E[X^k], 중심적률은 E[(X-μ)^k]이다. 표준편차 σ=√Var(X)는 원변수와 같은 단위를 가진다. 왜도는 3차 표준화 중심적률이다.</p>
+      <p>확률공간 $(\Omega, \mathcal{F}, \mathbb{P})$, 조건부 기댓값과 베이즈 갱신, 다변량 정규분포, 대수의 법칙(WLLN/SLLN), 중심극한정리(CLT), 최우추정(MLE)의 점근적 정규성 및 다변량 신뢰타원을 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 분산 분해 공식, 선형결합의 공분산 $\text{Var}(w^\top X) = w^\top \Sigma w$, 표본분산 $s^2$의 불편성($\mathbb{E}[s^2]=\sigma^2$), 그리고 Mahalanobis 거리 $(\hat{\mu}-\mu)^\top V^{-1}(\hat{\mu}-\mu) \sim \chi^2_d$ 분포 유도를 수행합니다. 본 회차의 주제인 <strong>적률과 표준편차</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (확률):</strong> 확률적 위험(Risk, $\Sigma$)과 모수 추정 불확실성(Parameter Uncertainty, $\text{Var}(\hat{\mu}) = \Sigma/n$ 또는 HAC 장기공분산 $V_{\text{HAC}}$)을 엄밀히 분리하여, 강건최적화 불확실성 집합의 통계적 보정(Statistical Calibration) 근거를 마련합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">X=0,2 등확률이면 μ=1, 2차 중심적률 1, 3차 중심적률 0이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>X를 3X+5로 변환하면 평균과 표준편차는 어떻게 변하는가?</p>
+      <details><summary>정답·풀이 확인</summary><p>평균 3μ+5, 표준편차 3σ.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[적률과 표준편차]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-c(0,2);
+p&lt;-c(.5,.5);
+mu&lt;-sum(p*x);
+sapply(1:4,function(k)sum(p*(x-mu)^k))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> IID 가정이 깨지는 자기상관 시계열(AR(1))에서 표본평균의 분산 팽창을 Monte Carlo 시뮬레이션으로 검증하고 Newey–West(Bartlett) HAC 추정량과 Block Bootstrap을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="103" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="103">메모 저장</button> <button type="button" data-copy="103">메모 복사</button> <span data-status="103" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson102">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson104">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson104" data-title="104. 결합분포와 주변분포">
+  <div class="meta">WEEK 11 · LESSON 104 · 60분 · 확률 · STAGE IV · 측도론적 확률 직관 및 수리통계학 (Probability & Mathematical Statistics)</div>
+  <h2>104. 결합분포와 주변분포</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>결합분포는 P(X=x,Y=y)를 표현한다. 이산 주변분포는 다른 변수에 대해 합을 취한다. 연속인 경우 적분한다.</p>
+      <p>확률공간 $(\Omega, \mathcal{F}, \mathbb{P})$, 조건부 기댓값과 베이즈 갱신, 다변량 정규분포, 대수의 법칙(WLLN/SLLN), 중심극한정리(CLT), 최우추정(MLE)의 점근적 정규성 및 다변량 신뢰타원을 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 분산 분해 공식, 선형결합의 공분산 $\text{Var}(w^\top X) = w^\top \Sigma w$, 표본분산 $s^2$의 불편성($\mathbb{E}[s^2]=\sigma^2$), 그리고 Mahalanobis 거리 $(\hat{\mu}-\mu)^\top V^{-1}(\hat{\mu}-\mu) \sim \chi^2_d$ 분포 유도를 수행합니다. 본 회차의 주제인 <strong>결합분포와 주변분포</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (확률):</strong> 확률적 위험(Risk, $\Sigma$)과 모수 추정 불확실성(Parameter Uncertainty, $\text{Var}(\hat{\mu}) = \Sigma/n$ 또는 HAC 장기공분산 $V_{\text{HAC}}$)을 엄밀히 분리하여, 강건최적화 불확실성 집합의 통계적 보정(Statistical Calibration) 근거를 마련합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">결합확률 행렬 [[.1,.2],[.3,.4]]에서 X의 주변확률 (.3,.7), Y의 주변확률 (.4,.6).</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>위 결합분포에서 X=첫째 상태, Y=둘째 상태의 확률은?</p>
+      <details><summary>정답·풀이 확인</summary><p>.2.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[결합분포와 주변분포]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>P&lt;-matrix(c(.1,.2,.3,.4),2,byrow=TRUE);
+rowSums(P);
+colSums(P);
+sum(P)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> IID 가정이 깨지는 자기상관 시계열(AR(1))에서 표본평균의 분산 팽창을 Monte Carlo 시뮬레이션으로 검증하고 Newey–West(Bartlett) HAC 추정량과 Block Bootstrap을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="104" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="104">메모 저장</button> <button type="button" data-copy="104">메모 복사</button> <span data-status="104" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson103">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson105">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson105" data-title="105. 조건부분포">
+  <div class="meta">WEEK 11 · LESSON 105 · 60분 · 확률 · STAGE IV · 측도론적 확률 직관 및 수리통계학 (Probability & Mathematical Statistics)</div>
+  <h2>105. 조건부분포</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>조건부분포 P(X=x|Y=y)=P(X=x,Y=y)/P(Y=y)이다. 고정한 조건에서 확률합이 1이 되도록 정규화한다.</p>
+      <p>확률공간 $(\Omega, \mathcal{F}, \mathbb{P})$, 조건부 기댓값과 베이즈 갱신, 다변량 정규분포, 대수의 법칙(WLLN/SLLN), 중심극한정리(CLT), 최우추정(MLE)의 점근적 정규성 및 다변량 신뢰타원을 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 분산 분해 공식, 선형결합의 공분산 $\text{Var}(w^\top X) = w^\top \Sigma w$, 표본분산 $s^2$의 불편성($\mathbb{E}[s^2]=\sigma^2$), 그리고 Mahalanobis 거리 $(\hat{\mu}-\mu)^\top V^{-1}(\hat{\mu}-\mu) \sim \chi^2_d$ 분포 유도를 수행합니다. 본 회차의 주제인 <strong>조건부분포</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (확률):</strong> 확률적 위험(Risk, $\Sigma$)과 모수 추정 불확실성(Parameter Uncertainty, $\text{Var}(\hat{\mu}) = \Sigma/n$ 또는 HAC 장기공분산 $V_{\text{HAC}}$)을 엄밀히 분리하여, 강건최적화 불확실성 집합의 통계적 보정(Statistical Calibration) 근거를 마련합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">결합확률 [[.1,.2],[.3,.4]]에서 Y 둘째 상태 조건부 X 분포는 (.2,.4)/.6=(1/3,2/3).</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>X 첫째 상태 조건부 Y 분포는?</p>
+      <details><summary>정답·풀이 확인</summary><p>(.1,.2)/.3=(1/3,2/3).</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[조건부분포]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>P&lt;-matrix(c(.1,.2,.3,.4),2,byrow=TRUE);
+P[,2]/sum(P[,2])</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> IID 가정이 깨지는 자기상관 시계열(AR(1))에서 표본평균의 분산 팽창을 Monte Carlo 시뮬레이션으로 검증하고 Newey–West(Bartlett) HAC 추정량과 Block Bootstrap을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="105" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="105">메모 저장</button> <button type="button" data-copy="105">메모 복사</button> <span data-status="105" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson104">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson106">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson106" data-title="106. 공분산과 상관계수">
+  <div class="meta">WEEK 11 · LESSON 106 · 60분 · 확률 · STAGE IV · 측도론적 확률 직관 및 수리통계학 (Probability & Mathematical Statistics)</div>
+  <h2>106. 공분산과 상관계수</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Cov(X,Y)=E[(X-μx)(Y-μy)]=E[XY]-μxμy. 상관계수 ρ=Cov/(σxσy)이며 두 표준편차 양수일 때 정의된다. 독립이면 공분산 0이나 역은 일반적으로 불성립한다.</p>
+      <p>확률공간 $(\Omega, \mathcal{F}, \mathbb{P})$, 조건부 기댓값과 베이즈 갱신, 다변량 정규분포, 대수의 법칙(WLLN/SLLN), 중심극한정리(CLT), 최우추정(MLE)의 점근적 정규성 및 다변량 신뢰타원을 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 분산 분해 공식, 선형결합의 공분산 $\text{Var}(w^\top X) = w^\top \Sigma w$, 표본분산 $s^2$의 불편성($\mathbb{E}[s^2]=\sigma^2$), 그리고 Mahalanobis 거리 $(\hat{\mu}-\mu)^\top V^{-1}(\hat{\mu}-\mu) \sim \chi^2_d$ 분포 유도를 수행합니다. 본 회차의 주제인 <strong>공분산과 상관계수</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (확률):</strong> 확률적 위험(Risk, $\Sigma$)과 모수 추정 불확실성(Parameter Uncertainty, $\text{Var}(\hat{\mu}) = \Sigma/n$ 또는 HAC 장기공분산 $V_{\text{HAC}}$)을 엄밀히 분리하여, 강건최적화 불확실성 집합의 통계적 보정(Statistical Calibration) 근거를 마련합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">표준편차 .2,.1, 상관 .5이면 공분산 .01. Cov가 양수이면 선형 동행성이 양의 방향이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>표준편차 .3,.2, 공분산 -.03이면 상관계수는?</p>
+      <details><summary>정답·풀이 확인</summary><p>-.03/(.3×.2)=-.5.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[공분산과 상관계수]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>c(sigma1=.2,sigma2=.1,covariance=.2*.1*.5);
+cor(c(1,2,3),c(2,4,6))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> IID 가정이 깨지는 자기상관 시계열(AR(1))에서 표본평균의 분산 팽창을 Monte Carlo 시뮬레이션으로 검증하고 Newey–West(Bartlett) HAC 추정량과 Block Bootstrap을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="106" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="106">메모 저장</button> <button type="button" data-copy="106">메모 복사</button> <span data-status="106" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson105">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson107">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson107" data-title="107. 선형결합의 평균과 분산">
+  <div class="meta">WEEK 11 · LESSON 107 · 60분 · 확률 · STAGE IV · 측도론적 확률 직관 및 수리통계학 (Probability & Mathematical Statistics)</div>
+  <h2>107. 선형결합의 평균과 분산</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>E[wᵀX]=wᵀμ, Var(wᵀX)=wᵀΣw. 두 자산의 분산은 w₁²σ₁²+w₂²σ₂²+2w₁w₂Cov₁₂이다.</p>
+      <p>확률공간 $(\Omega, \mathcal{F}, \mathbb{P})$, 조건부 기댓값과 베이즈 갱신, 다변량 정규분포, 대수의 법칙(WLLN/SLLN), 중심극한정리(CLT), 최우추정(MLE)의 점근적 정규성 및 다변량 신뢰타원을 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 분산 분해 공식, 선형결합의 공분산 $\text{Var}(w^\top X) = w^\top \Sigma w$, 표본분산 $s^2$의 불편성($\mathbb{E}[s^2]=\sigma^2$), 그리고 Mahalanobis 거리 $(\hat{\mu}-\mu)^\top V^{-1}(\hat{\mu}-\mu) \sim \chi^2_d$ 분포 유도를 수행합니다. 본 회차의 주제인 <strong>선형결합의 평균과 분산</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (확률):</strong> 확률적 위험(Risk, $\Sigma$)과 모수 추정 불확실성(Parameter Uncertainty, $\text{Var}(\hat{\mu}) = \Sigma/n$ 또는 HAC 장기공분산 $V_{\text{HAC}}$)을 엄밀히 분리하여, 강건최적화 불확실성 집합의 통계적 보정(Statistical Calibration) 근거를 마련합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">w=(.5,.5), σ=(.2,.1), ρ=.5이면 분산 .0175, 표준편차 약 .1323.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>상관이 0으로 바뀌면 같은 비중의 분산은?</p>
+      <details><summary>정답·풀이 확인</summary><p>.01+.0025=.0125, 표준편차 약 .1118.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[선형결합의 평균과 분산]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>w&lt;-c(.5,.5);
+S&lt;-matrix(c(.04,.01,.01,.01),2);
+v&lt;-drop(t(w)%*%S%*%w);
+c(variance=v,sd=sqrt(v))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> IID 가정이 깨지는 자기상관 시계열(AR(1))에서 표본평균의 분산 팽창을 Monte Carlo 시뮬레이션으로 검증하고 Newey–West(Bartlett) HAC 추정량과 Block Bootstrap을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="107" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="107">메모 저장</button> <button type="button" data-copy="107">메모 복사</button> <span data-status="107" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson106">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson108">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson108" data-title="108. 다변량 정규분포">
+  <div class="meta">WEEK 11 · LESSON 108 · 60분 · 확률 · STAGE IV · 측도론적 확률 직관 및 수리통계학 (Probability & Mathematical Statistics)</div>
+  <h2>108. 다변량 정규분포</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>X~N(μ,Σ)의 모든 선형결합 wᵀX는 정규분포이며 평균 wᵀμ, 분산 wᵀΣw이다. Σ PD이면 밀도가 존재하고 등밀도선은 타원이다.</p>
+      <p>확률공간 $(\Omega, \mathcal{F}, \mathbb{P})$, 조건부 기댓값과 베이즈 갱신, 다변량 정규분포, 대수의 법칙(WLLN/SLLN), 중심극한정리(CLT), 최우추정(MLE)의 점근적 정규성 및 다변량 신뢰타원을 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 분산 분해 공식, 선형결합의 공분산 $\text{Var}(w^\top X) = w^\top \Sigma w$, 표본분산 $s^2$의 불편성($\mathbb{E}[s^2]=\sigma^2$), 그리고 Mahalanobis 거리 $(\hat{\mu}-\mu)^\top V^{-1}(\hat{\mu}-\mu) \sim \chi^2_d$ 분포 유도를 수행합니다. 본 회차의 주제인 <strong>다변량 정규분포</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (확률):</strong> 확률적 위험(Risk, $\Sigma$)과 모수 추정 불확실성(Parameter Uncertainty, $\text{Var}(\hat{\mu}) = \Sigma/n$ 또는 HAC 장기공분산 $V_{\text{HAC}}$)을 엄밀히 분리하여, 강건최적화 불확실성 집합의 통계적 보정(Statistical Calibration) 근거를 마련합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">독립 표준정규 z에 Rᵀz+μ를 적용하면 Σ=RᵀR인 다변량 정규를 생성한다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>Σ=I, w=(1,2), μ=0이면 선형결합의 분포는?</p>
+      <details><summary>정답·풀이 확인</summary><p>N(0,5) (두 번째 인자는 분산).</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[다변량 정규분포]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>set.seed(42);
+S&lt;-matrix(c(1,.6,.6,1),2);
+Z&lt;-matrix(rnorm(4000),ncol=2);
+X&lt;-Z%*%chol(S);
+cov(X);
+plot(X,asp=1)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> IID 가정이 깨지는 자기상관 시계열(AR(1))에서 표본평균의 분산 팽창을 Monte Carlo 시뮬레이션으로 검증하고 Newey–West(Bartlett) HAC 추정량과 Block Bootstrap을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="108" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="108">메모 저장</button> <button type="button" data-copy="108">메모 복사</button> <span data-status="108" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson107">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson109">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson109" data-title="109. R 포트폴리오 공분산 실습">
+  <div class="meta">WEEK 11 · LESSON 109 · 60분 · 확률 · STAGE IV · 측도론적 확률 직관 및 수리통계학 (Probability & Mathematical Statistics)</div>
+  <h2>109. R 포트폴리오 공분산 실습</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>공분산 행렬을 직접 정의하고 투자비중을 바꾸며 평균·분산을 계산한다. 위험분산효과는 비중과 상관구조에 좌우된다.</p>
+      <p>확률공간 $(\Omega, \mathcal{F}, \mathbb{P})$, 조건부 기댓값과 베이즈 갱신, 다변량 정규분포, 대수의 법칙(WLLN/SLLN), 중심극한정리(CLT), 최우추정(MLE)의 점근적 정규성 및 다변량 신뢰타원을 정식화합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> 분산 분해 공식, 선형결합의 공분산 $\text{Var}(w^\top X) = w^\top \Sigma w$, 표본분산 $s^2$의 불편성($\mathbb{E}[s^2]=\sigma^2$), 그리고 Mahalanobis 거리 $(\hat{\mu}-\mu)^\top V^{-1}(\hat{\mu}-\mu) \sim \chi^2_d$ 분포 유도를 수행합니다. 본 회차의 주제인 <strong>R 포트폴리오 공분산 실습</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (확률):</strong> 확률적 위험(Risk, $\Sigma$)과 모수 추정 불확실성(Parameter Uncertainty, $\text{Var}(\hat{\mu}) = \Sigma/n$ 또는 HAC 장기공분산 $V_{\text{HAC}}$)을 엄밀히 분리하여, 강건최적화 불확실성 집합의 통계적 보정(Statistical Calibration) 근거를 마련합니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">μ=(.08,.06), Σ=[[.04,.01],[.01,.01]], w=(.5,.5)이면 기대수익률 .07, 분산 .0175.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>w=(.25,.75)의 평균과 분산은?</p>
+      <details><summary>정답·풀이 확인</summary><p>평균 .065, 분산 .011875.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[R 포트폴리오 공분산 실습]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>mu&lt;-c(.08,.06);
+S&lt;-matrix(c(.04,.01,.01,.01),2);
+w1&lt;-seq(0,1,.01);
+out&lt;-t(sapply(w1,function(a){w&lt;-c(a,1-a);
+c(ret=sum(w*mu),risk=sqrt(drop(t(w)%*%S%*%w)))}));
+plot(out[,'risk'],out[,'ret'],type='l')</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> IID 가정이 깨지는 자기상관 시계열(AR(1))에서 표본평균의 분산 팽창을 Monte Carlo 시뮬레이션으로 검증하고 Newey–West(Bartlett) HAC 추정량과 Block Bootstrap을 R로 구현합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="109" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="109">메모 저장</button> <button type="button" data-copy="109">메모 복사</button> <span data-status="109" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson108">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson110">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson110" data-title="110. 주간 종합평가">
+  <div class="meta">WEEK 11 · LESSON 110 · 60분 · 확률 종합평가 · STAGE IV · 측도론적 확률 직관 및 수리통계학 (Probability & Mathematical Statistics)</div>
+  <h2>110. 주간 종합평가</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 자격시험 대비 종합평가</span>
+    <span class="pill">📘 이론·증명 35분</span>
+    <span class="pill">✍️ 종합 문제풀이</span>
+    <span class="pill">💻 R 통합 검증 15분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 주간 이론 복습 및 대학원 수준 평가 기준</h3>
+    <div class="note">
+      이번 주(<strong>Week 11 · 확률</strong>)에 학습한 9개 회차의 정의, 정리의 가정(충분조건 vs 필요조건), 증명 구조를 백지에 복기한 뒤 아래 종합문제를 풀이하십시오.
+    </div>
+    <div class="proof-box">
+      <strong>단계 심화 체크포인트:</strong> 분산 분해 공식, 선형결합의 공분산 $\text{Var}(w^\top X) = w^\top \Sigma w$, 표본분산 $s^2$의 불편성($\mathbb{E}[s^2]=\sigma^2$), 그리고 Mahalanobis 거리 $(\hat{\mu}-\mu)^\top V^{-1}(\hat{\mu}-\mu) \sim \chi^2_d$ 분포 유도를 수행합니다.
+    </div>
+    <p>정의·성립조건 25점, 계산·유도 35점, R 구현 25점, 해석 15점. 80점 이상을 다음 단계 진입의 권장 기준으로 한다. 이 점수는 자동 채점하지 않으며 실제 채점 후 학습 기록에 반영한다.</p>
+    
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 주간 종합 연습문제 (회차별 인출 평가)</h3>
+    <div class="exercise"><p><strong>Lesson 101 · 기댓값의 정의와 성질</strong></p><p>수익률 -.2,.1,.3 확률 .2,.5,.3의 기대수익률은?</p><details><summary>정답 및 해설</summary><p>-.04+.05+.09=.10.</p></details></div><div class="exercise"><p><strong>Lesson 102 · 분산의 정의와 유도</strong></p><p>X=0,2의 확률이 각각 .5일 때 평균과 분산은?</p><details><summary>정답 및 해설</summary><p>평균 1, 분산 1.</p></details></div><div class="exercise"><p><strong>Lesson 103 · 적률과 표준편차</strong></p><p>X를 3X+5로 변환하면 평균과 표준편차는 어떻게 변하는가?</p><details><summary>정답 및 해설</summary><p>평균 3μ+5, 표준편차 3σ.</p></details></div><div class="exercise"><p><strong>Lesson 104 · 결합분포와 주변분포</strong></p><p>위 결합분포에서 X=첫째 상태, Y=둘째 상태의 확률은?</p><details><summary>정답 및 해설</summary><p>.2.</p></details></div><div class="exercise"><p><strong>Lesson 105 · 조건부분포</strong></p><p>X 첫째 상태 조건부 Y 분포는?</p><details><summary>정답 및 해설</summary><p>(.1,.2)/.3=(1/3,2/3).</p></details></div><div class="exercise"><p><strong>Lesson 106 · 공분산과 상관계수</strong></p><p>표준편차 .3,.2, 공분산 -.03이면 상관계수는?</p><details><summary>정답 및 해설</summary><p>-.03/(.3×.2)=-.5.</p></details></div><div class="exercise"><p><strong>Lesson 107 · 선형결합의 평균과 분산</strong></p><p>상관이 0으로 바뀌면 같은 비중의 분산은?</p><details><summary>정답 및 해설</summary><p>.01+.0025=.0125, 표준편차 약 .1118.</p></details></div><div class="exercise"><p><strong>Lesson 108 · 다변량 정규분포</strong></p><p>Σ=I, w=(1,2), μ=0이면 선형결합의 분포는?</p><details><summary>정답 및 해설</summary><p>N(0,5) (두 번째 인자는 분산).</p></details></div><div class="exercise"><p><strong>Lesson 109 · R 포트폴리오 공분산 실습</strong></p><p>w=(.25,.75)의 평균과 분산은?</p><details><summary>정답 및 해설</summary><p>평균 .065, 분산 .011875.</p></details></div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 통합 코딩 검증</h3>
+    <p>이번 주 마지막 실습을 빈 스크립트에서 재구현하고 입력값을 하나 바꾸어 결과가 변하는 이유를 설명한다.</p><details><summary>참고 코드</summary><pre><code>mu&lt;-c(.08,.06);
+S&lt;-matrix(c(.04,.01,.01,.01),2);
+w1&lt;-seq(0,1,.01);
+out&lt;-t(sapply(w1,function(a){w&lt;-c(a,1-a);
+c(ret=sum(w*mu),risk=sqrt(drop(t(w)%*%S%*%w)))}));
+plot(out[,'risk'],out[,'ret'],type='l')</code></pre></details>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="110" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="110">메모 저장</button> <button type="button" data-copy="110">메모 복사</button> <span data-status="110" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson109">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="week12.html">다음 주차 (Week 12) →</a>
+  </div>
+</section>
+  </main>
+</div>
+
+<footer>수학·R·강건최적화 통합 교재 · Week 11 (확률) · Graduate Prep Edition</footer>
+
+<script>
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();
+    if(!document.execCommand('copy'))throw Error('copy failed');a.remove()
+  }
+}
+document.querySelectorAll('pre').forEach(p=>{
+  const bar=document.createElement('div');bar.className='codebar';
+  const b=document.createElement('button');b.textContent='R 코드 복사';
+  b.onclick=async()=>{try{await copyText(p.innerText);b.textContent='복사 완료'}catch(e){b.textContent='직접 선택하여 복사'}};
+  bar.append(b);p.before(bar)
+});
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('.cat-block').forEach(blk=>{
+      if(f==='all' || blk.dataset.category===f) blk.classList.remove('hidden-cat');
+      else blk.classList.add('hidden-cat');
+    });
+  };
+});
+document.querySelectorAll('[data-note]').forEach(t=>{
+  const n=t.dataset.note,key='math-r-course-lesson-'+n;
+  const status=document.querySelector('[data-status="'+n+'"]');
+  try{t.value=localStorage.getItem(key)||''}catch(e){}
+  document.querySelector('[data-save="'+n+'"]').onclick=()=>{try{localStorage.setItem(key,t.value);status.textContent='저장됨'}catch(e){status.textContent='저장 불가: 직접 복사하세요'}};
+  document.querySelector('[data-copy="'+n+'"]').onclick=async()=>{try{await copyText(t.value);status.textContent='복사 완료'}catch(e){status.textContent='직접 복사하세요'}};
+});
+
+</script>
+</body>
+</html>

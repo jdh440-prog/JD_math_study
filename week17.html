@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 17 · 볼록최적화 | 수학·R·강건최적화 통합 교재</title>
+<style>
+:root{--bg:#f4f6fa;--paper:#fff;--ink:#172538;--muted:#64748b;--line:#dce3eb;--accent:#12685e;--blue:#244f87;--amber:#b45309;--purple:#5b21b6;--crimson:#991b1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 system-ui,'Malgun Gothic',sans-serif}
+header{background:#142d45;color:white;padding:36px max(24px,calc((100vw - 1280px)/2))}
+header h1{font-size:clamp(24px,3.6vw,36px);line-height:1.35;margin:8px 0}
+header p{margin:0;color:#c9d9e6}
+.topbar{background:#0f2234;border-bottom:1px solid #243f59;padding:10px max(24px,calc((100vw - 1280px)/2));display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.topbar a{color:#9fd3c7;text-decoration:none;font-weight:600}
+.topbar a:hover{text-decoration:underline}
+.layout{max-width:1300px;margin:24px auto;display:grid;grid-template-columns:275px minmax(0,1fr);gap:24px;padding:0 20px}
+nav{position:sticky;top:16px;align-self:start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;max-height:90vh;overflow:auto}
+nav a{display:block;color:var(--blue);text-decoration:none;padding:5px 0;font-size:14px;line-height:1.45}
+nav a:hover{text-decoration:underline}
+main{min-width:0}
+section.lesson,.overview{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(22px,3.5vw,40px);margin-bottom:26px}
+h2{font-size:25px;line-height:1.4;border-bottom:2px solid var(--accent);padding-bottom:10px;margin-top:6px}
+h3{font-size:20px;margin-top:30px;color:var(--blue);border-left:4px solid var(--blue);padding-left:10px}
+h4{font-size:16px;margin:16px 0 6px;color:#1e293b}
+p{margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:14px 0}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{background:#edf3f7}
+pre{background:#152638;color:#e5eef8;overflow:auto;padding:18px;border-radius:8px;font:14px/1.65 Consolas,monospace;margin:10px 0}
+code{font-family:Consolas,monospace}
+p code,td code,li code{background:#eaf0f5;padding:2px 5px;border-radius:3px}
+.formula{background:#f0f6f5;padding:14px 18px;border-left:4px solid var(--accent);font-family:Cambria,'Times New Roman',serif;font-size:18px;overflow:auto;white-space:pre-wrap;margin:10px 0}
+.note{border-left:4px solid var(--blue);background:#edf3fb;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.proof-box{border-left:4px solid var(--accent);background:#f3faf8;padding:14px 18px;margin:14px 0;border-radius:0 8px 8px 0}
+.theory-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:15px 18px;margin:10px 0}
+.code-guide{background:#f5f3ff;border-left:4px solid var(--purple);padding:13px 16px;border-radius:0 8px 8px 0;margin-top:12px;font-size:14.5px}
+.code-guide ul{margin:6px 0 0;padding-left:20px}
+.meta{color:var(--muted);font-size:13px;letter-spacing:.04em}
+.pill{display:inline-block;border:1px solid var(--line);background:#f8fafc;border-radius:20px;padding:3px 12px;font-size:13px;margin:4px 6px 4px 0}
+.pill-grad{background:#eef2ff;border-color:#c7d2fe;color:#3730a3;font-weight:600}
+details{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0;background:#fcfdfe}
+summary{cursor:pointer;font-weight:600;color:var(--blue)}
+button{cursor:pointer;border:1px solid var(--line);background:white;border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;color:var(--blue)}
+button:hover{background:#f1f5f9}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;align-items:center}
+.filter-bar button.active{background:var(--blue);color:white;border-color:var(--blue);font-weight:600}
+.codebar{display:flex;justify-content:flex-end;margin-bottom:-6px}
+.exercise{border:1px solid #e2e8f0;background:#fffbeb;border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.exercise-grad{border:1px solid #fecaca;background:#fef2f2;border-left:4px solid var(--crimson);border-radius:0 8px 8px 0;padding:14px 16px;margin:14px 0}
+.ex-badge{display:inline-block;font-size:12px;font-weight:700;color:var(--amber);text-transform:uppercase;margin-bottom:4px}
+.ex-badge-grad{display:inline-block;font-size:12px;font-weight:700;color:var(--crimson);text-transform:uppercase;margin-bottom:4px}
+textarea{width:100%;min-height:95px;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit}
+svg{max-width:100%;height:auto;display:block;margin:16px auto}
+.lesson-footer{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.lesson-footer a{color:var(--blue);text-decoration:none;font-weight:600}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:13px}
+.hidden-cat{display:none !important}
+@media(max-width:820px){.layout{display:block;padding:0 12px}nav{position:static;margin-bottom:16px;max-height:none}header{padding:24px 16px}table{display:block;overflow:auto}}
+@media print{body{background:white;font-size:11pt}.topbar,nav,button,textarea,.no-print,.filter-bar{display:none !important}.layout{display:block;margin:0;padding:0}section.lesson,.overview{border:0;padding:0;margin:0}section.lesson{break-before:page}pre{white-space:pre-wrap;background:#f5f5f5;color:black;border:1px solid #ccc}}
+</style>
+
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+</head>
+<body>
+<div class="topbar no-print">
+  <div><a href="index.html">🏠 전체 24주 커리큘럼 메인</a> &nbsp;|&nbsp; <span style="color:#e2e8f0">Week 17 / 24 · 볼록최적화</span></div>
+  <div><a href="week16.html">← Week 16</a> &nbsp;·&nbsp; <a href="week18.html">Week 18 →</a></div>
+</div>
+<header>
+  <div class="meta" style="color:#a9c7d7">STAGE VI · 볼록해석학 및 원뿔최적화 (Convex Analysis & Conic Optimization) · WEEK 17</div>
+  <h1>Week 17 · 볼록최적화 · Lesson 161–170 (10시간)</h1>
+  <p>이론·증명 심화 → 기초·심화 연습문제 → R 수치검증의 3단계 대학원 진학 대비 학습 모듈</p>
+</header>
+
+<div class="layout">
+  <nav>
+    <strong>Week 17 회차 목차</strong>
+    <div style="margin-top:8px">
+      <a href="#week-top">주차 개요 및 학습표</a>
+      <a href="#lesson161">161. 볼록결합과 볼록집합</a>
+<a href="#lesson162">162. 볼록집합의 연산과 보존</a>
+<a href="#lesson163">163. Convex Hull</a>
+<a href="#lesson164">164. 볼록함수의 정의</a>
+<a href="#lesson165">165. Epigraph와 볼록성</a>
+<a href="#lesson166">166. Jensen 부등식</a>
+<a href="#lesson167">167. 일계조건과 볼록함수</a>
+<a href="#lesson168">168. Hessian과 볼록성</a>
+<a href="#lesson169">169. R 볼록성 실험 및 반례</a>
+<a href="#lesson170">170. 주간 종합평가</a>
+    </div>
+    <hr>
+    <button onclick="window.print()" style="width:100%;margin-bottom:6px">인쇄 / PDF 저장</button>
+    <a href="index.html" style="font-size:13px;margin-top:6px">← 전체 24주 목록으로</a>
+  </nav>
+
+  <main>
+    <section class="overview" id="week-top">
+      <div class="meta">WEEK 17 OVERVIEW · GRADUATE PREP EDITION</div>
+      <h2>Week 17 학습 안내 (볼록최적화)</h2>
+      <p><strong>[이론적 엄밀성]</strong> 볼록집합과 Epigraph, Jensen 부등식, 초평면 분리정리(Hyperplane Separation Theorem), Support Function $\sigma_C(a)$, Lagrangian 쌍대성과 Slater 조건, Dual Norm, Hölder 부등식, SOCP 및 SDP 표준형을 정립합니다.</p>
+      <p><strong>[수리최적화 연결]</strong> 불확실성 집합 $\mathcal{U}$의 Support Function $\sigma_{\mathcal{U}}(x) = \sup_{u \in \mathcal{U}} u^\top x$와 쌍대노름 $\|x\|_*$의 등가성은 무한 개의 강건 제약을 유한 차원 볼록제약(LP/SOCP)으로 바꾸는 핵심 정리입니다.</p>
+      <div class="filter-bar no-print">
+        <strong style="font-size:13px;color:#334155">학습 영역 필터:</strong>
+        <button type="button" class="filter-btn active" data-filter="all">전체 보기 (이론+문제+코딩)</button>
+        <button type="button" class="filter-btn" data-filter="theory">📘 이론 정리만</button>
+        <button type="button" class="filter-btn" data-filter="practice">✍️ 연습문제만</button>
+        <button type="button" class="filter-btn" data-filter="coding">💻 R 코딩만</button>
+      </div>
+      <table>
+        <thead><tr><th>회차</th><th>강의 주제</th><th>시간</th><th>상태</th></tr></thead>
+        <tbody><tr><td>161</td><td><a href="#lesson161">볼록결합과 볼록집합</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>162</td><td><a href="#lesson162">볼록집합의 연산과 보존</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>163</td><td><a href="#lesson163">Convex Hull</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>164</td><td><a href="#lesson164">볼록함수의 정의</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>165</td><td><a href="#lesson165">Epigraph와 볼록성</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>166</td><td><a href="#lesson166">Jensen 부등식</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>167</td><td><a href="#lesson167">일계조건과 볼록함수</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>168</td><td><a href="#lesson168">Hessian과 볼록성</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>169</td><td><a href="#lesson169">R 볼록성 실험 및 반례</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr>
+<tr><td>170</td><td><a href="#lesson170">주간 종합평가</a></td><td>60분</td><td>본문 수록 · 미학습</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="lesson" id="lesson161" data-title="161. 볼록결합과 볼록집합">
+  <div class="meta">WEEK 17 · LESSON 161 · 60분 · 볼록최적화 · STAGE VI · 볼록해석학 및 원뿔최적화 (Convex Analysis & Conic Optimization)</div>
+  <h2>161. 볼록결합과 볼록집합</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>볼록결합은 θx+(1-θ)y, 0≤θ≤1이다. 집합 C가 임의의 두 점의 볼록결합을 포함하면 볼록이다.</p>
+      <p>볼록집합과 Epigraph, Jensen 부등식, 초평면 분리정리(Hyperplane Separation Theorem), Support Function $\sigma_C(a)$, Lagrangian 쌍대성과 Slater 조건, Dual Norm, Hölder 부등식, SOCP 및 SDP 표준형을 정립합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Support Function의 볼록성·양의 동차성·준가법성 증명, Hölder 부등식 및 $L_p$–$L_q$ Dual Norm 등호 달성 벡터 구성, Slater 조건 하에서의 강한 쌍대성(Strong Duality) 구조를 증명합니다. 본 회차의 주제인 <strong>볼록결합과 볼록집합</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (볼록최적화):</strong> 불확실성 집합 $\mathcal{U}$의 Support Function $\sigma_{\mathcal{U}}(x) = \sup_{u \in \mathcal{U}} u^\top x$와 쌍대노름 $\|x\|_*$의 등가성은 무한 개의 강건 제약을 유한 차원 볼록제약(LP/SOCP)으로 바꾸는 핵심 정리입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">원판은 norm 삼각부등식으로 볼록임을 보일 수 있다. 원 둘레만의 집합은 (1,0),(-1,0)의 중점 (0,0)을 포함하지 않아 비볼록이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>정수집합 Z는 볼록인가?</p>
+      <details><summary>정답·풀이 확인</summary><p>아니다. 0과 1의 중점 .5가 포함되지 않는다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[볼록결합과 볼록집합]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-c(1,0);
+y&lt;-c(-1,0);
+t&lt;-seq(0,1,.1);
+Z&lt;-t(sapply(t,function(a)a*x+(1-a)*y));
+plot(Z,asp=1);
+rowSums(Z^2)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> DCP(Disciplined Convex Programming) 규칙에 기반한 `CVXR` 모델링을 통해 SOCP/SDP 제약을 구현하고 Markowitz 평균-분산 효율적 투자선(Efficient Frontier)의 해석해와 수치해를 대조합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="161" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="161">메모 저장</button> <button type="button" data-copy="161">메모 복사</button> <span data-status="161" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson162">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson162" data-title="162. 볼록집합의 연산과 보존">
+  <div class="meta">WEEK 17 · LESSON 162 · 60분 · 볼록최적화 · STAGE VI · 볼록해석학 및 원뿔최적화 (Convex Analysis & Conic Optimization)</div>
+  <h2>162. 볼록집합의 연산과 보존</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>볼록집합들의 교집합은 볼록이다. affine 변환의 상과 역상도 볼록성을 보존한다. 합집합은 일반적으로 볼록하지 않다.</p>
+      <p>볼록집합과 Epigraph, Jensen 부등식, 초평면 분리정리(Hyperplane Separation Theorem), Support Function $\sigma_C(a)$, Lagrangian 쌍대성과 Slater 조건, Dual Norm, Hölder 부등식, SOCP 및 SDP 표준형을 정립합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Support Function의 볼록성·양의 동차성·준가법성 증명, Hölder 부등식 및 $L_p$–$L_q$ Dual Norm 등호 달성 벡터 구성, Slater 조건 하에서의 강한 쌍대성(Strong Duality) 구조를 증명합니다. 본 회차의 주제인 <strong>볼록집합의 연산과 보존</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (볼록최적화):</strong> 불확실성 집합 $\mathcal{U}$의 Support Function $\sigma_{\mathcal{U}}(x) = \sup_{u \in \mathcal{U}} u^\top x$와 쌍대노름 $\|x\|_*$의 등가성은 무한 개의 강건 제약을 유한 차원 볼록제약(LP/SOCP)으로 바꾸는 핵심 정리입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">C={x:x≥0},D={x:x≤2}의 교집합 [0,2]는 볼록이다. [0,1]∪[3,4]는 중점 2를 포함하지 않아 비볼록이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>두 원판의 교집합은 항상 볼록인가?</p>
+      <details><summary>정답·풀이 확인</summary><p>예. 공집합도 볼록으로 정의한다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[볼록집합의 연산과 보존]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-seq(0,4,.1);
+plot(x,as.numeric(x&lt;=1 | x&gt;=3),type='s',ylim=c(0,1))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> DCP(Disciplined Convex Programming) 규칙에 기반한 `CVXR` 모델링을 통해 SOCP/SDP 제약을 구현하고 Markowitz 평균-분산 효율적 투자선(Efficient Frontier)의 해석해와 수치해를 대조합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="162" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="162">메모 저장</button> <button type="button" data-copy="162">메모 복사</button> <span data-status="162" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson161">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson163">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson163" data-title="163. Convex Hull">
+  <div class="meta">WEEK 17 · LESSON 163 · 60분 · 볼록최적화 · STAGE VI · 볼록해석학 및 원뿔최적화 (Convex Analysis & Conic Optimization)</div>
+  <h2>163. Convex Hull</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Convex hull conv(S)는 S를 포함하는 가장 작은 볼록집합이며 모든 유한 볼록결합으로 표현된다. 가중치는 비음수이고 합이 1이다.</p>
+      <p>볼록집합과 Epigraph, Jensen 부등식, 초평면 분리정리(Hyperplane Separation Theorem), Support Function $\sigma_C(a)$, Lagrangian 쌍대성과 Slater 조건, Dual Norm, Hölder 부등식, SOCP 및 SDP 표준형을 정립합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Support Function의 볼록성·양의 동차성·준가법성 증명, Hölder 부등식 및 $L_p$–$L_q$ Dual Norm 등호 달성 벡터 구성, Slater 조건 하에서의 강한 쌍대성(Strong Duality) 구조를 증명합니다. 본 회차의 주제인 <strong>Convex Hull</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (볼록최적화):</strong> 불확실성 집합 $\mathcal{U}$의 Support Function $\sigma_{\mathcal{U}}(x) = \sup_{u \in \mathcal{U}} u^\top x$와 쌍대노름 $\|x\|_*$의 등가성은 무한 개의 강건 제약을 유한 차원 볼록제약(LP/SOCP)으로 바꾸는 핵심 정리입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">세 점 (0,0),(2,0),(0,2)의 hull은 삼각형 x,y≥0,x+y≤2이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>(1.5,1)은 위 hull에 속하는가?</p>
+      <details><summary>정답·풀이 확인</summary><p>아니다. x+y=2.5&gt;2.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[Convex Hull]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>P&lt;-rbind(c(0,0),c(2,0),c(0,2));
+plot(P,asp=1);
+polygon(P);
+w&lt;-c(.2,.3,.5);
+drop(t(w)%*%P)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> DCP(Disciplined Convex Programming) 규칙에 기반한 `CVXR` 모델링을 통해 SOCP/SDP 제약을 구현하고 Markowitz 평균-분산 효율적 투자선(Efficient Frontier)의 해석해와 수치해를 대조합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="163" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="163">메모 저장</button> <button type="button" data-copy="163">메모 복사</button> <span data-status="163" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson162">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson164">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson164" data-title="164. 볼록함수의 정의">
+  <div class="meta">WEEK 17 · LESSON 164 · 60분 · 볼록최적화 · STAGE VI · 볼록해석학 및 원뿔최적화 (Convex Analysis & Conic Optimization)</div>
+  <h2>164. 볼록함수의 정의</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>볼록함수는 f(θx+(1-θ)y)≤θf(x)+(1-θ)f(y)를 만족한다. 정의역도 볼록이어야 한다. 엄격볼록은 서로 다른 점과 내부 θ에서 부등식이 엄격하다.</p>
+      <p>볼록집합과 Epigraph, Jensen 부등식, 초평면 분리정리(Hyperplane Separation Theorem), Support Function $\sigma_C(a)$, Lagrangian 쌍대성과 Slater 조건, Dual Norm, Hölder 부등식, SOCP 및 SDP 표준형을 정립합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Support Function의 볼록성·양의 동차성·준가법성 증명, Hölder 부등식 및 $L_p$–$L_q$ Dual Norm 등호 달성 벡터 구성, Slater 조건 하에서의 강한 쌍대성(Strong Duality) 구조를 증명합니다. 본 회차의 주제인 <strong>볼록함수의 정의</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (볼록최적화):</strong> 불확실성 집합 $\mathcal{U}$의 Support Function $\sigma_{\mathcal{U}}(x) = \sup_{u \in \mathcal{U}} u^\top x$와 쌍대노름 $\|x\|_*$의 등가성은 무한 개의 강건 제약을 유한 차원 볼록제약(LP/SOCP)으로 바꾸는 핵심 정리입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f=x²에서는 우변-좌변=θ(1-θ)(x-y)²≥0. 이로써 볼록성을 직접 증명할 수 있다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>f=-x²는 볼록인가 오목인가?</p>
+      <details><summary>정답·풀이 확인</summary><p>오목. 볼록함수 x²에 -1을 곱하면 Jensen 부등호가 반대이다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[볼록함수의 정의]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-0;
+y&lt;-2;
+t&lt;-seq(0,1,.1);
+cbind(t,lhs=(t*x+(1-t)*y)^2,rhs=t*x^2+(1-t)*y^2)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> DCP(Disciplined Convex Programming) 규칙에 기반한 `CVXR` 모델링을 통해 SOCP/SDP 제약을 구현하고 Markowitz 평균-분산 효율적 투자선(Efficient Frontier)의 해석해와 수치해를 대조합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="164" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="164">메모 저장</button> <button type="button" data-copy="164">메모 복사</button> <span data-status="164" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson163">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson165">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson165" data-title="165. Epigraph와 볼록성">
+  <div class="meta">WEEK 17 · LESSON 165 · 60분 · 볼록최적화 · STAGE VI · 볼록해석학 및 원뿔최적화 (Convex Analysis & Conic Optimization)</div>
+  <h2>165. Epigraph와 볼록성</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Epigraph epi(f)={(x,t):t≥f(x)}이다. f가 볼록일 필요충분조건은 epi(f)가 볼록인 것이다. 이 정의는 목적함수의 제약식 변환에 유용하다.</p>
+      <p>볼록집합과 Epigraph, Jensen 부등식, 초평면 분리정리(Hyperplane Separation Theorem), Support Function $\sigma_C(a)$, Lagrangian 쌍대성과 Slater 조건, Dual Norm, Hölder 부등식, SOCP 및 SDP 표준형을 정립합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Support Function의 볼록성·양의 동차성·준가법성 증명, Hölder 부등식 및 $L_p$–$L_q$ Dual Norm 등호 달성 벡터 구성, Slater 조건 하에서의 강한 쌍대성(Strong Duality) 구조를 증명합니다. 본 회차의 주제인 <strong>Epigraph와 볼록성</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (볼록최적화):</strong> 불확실성 집합 $\mathcal{U}$의 Support Function $\sigma_{\mathcal{U}}(x) = \sup_{u \in \mathcal{U}} u^\top x$와 쌍대노름 $\|x\|_*$의 등가성은 무한 개의 강건 제약을 유한 차원 볼록제약(LP/SOCP)으로 바꾸는 핵심 정리입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">min x²는 min t s.t. t≥x²로 바꿀 수 있다. 최적해에서 t=x²이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>f=-x²의 epigraph가 비볼록임을 두 점으로 보여라.</p>
+      <details><summary>정답·풀이 확인</summary><p>(-1,-1),(1,-1)은 포함되나 중점 (0,-1)은 -1≥0이 거짓이라 제외된다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[Epigraph와 볼록성]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-seq(-2,2,.1);
+g&lt;-expand.grid(x=x,t=seq(0,4,.1));
+ok&lt;-with(g,t&gt;=x^2);
+plot(g$x,g$t,col=ifelse(ok,4,8),pch=16);
+lines(x,x^2)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> DCP(Disciplined Convex Programming) 규칙에 기반한 `CVXR` 모델링을 통해 SOCP/SDP 제약을 구현하고 Markowitz 평균-분산 효율적 투자선(Efficient Frontier)의 해석해와 수치해를 대조합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="165" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="165">메모 저장</button> <button type="button" data-copy="165">메모 복사</button> <span data-status="165" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson164">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson166">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson166" data-title="166. Jensen 부등식">
+  <div class="meta">WEEK 17 · LESSON 166 · 60분 · 볼록최적화 · STAGE VI · 볼록해석학 및 원뿔최적화 (Convex Analysis & Conic Optimization)</div>
+  <h2>166. Jensen 부등식</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>Jensen 부등식: 볼록 f에 대해 f(E[X])≤E[f(X)](기댓값 존재 조건). 유한 가중평균에서도 동일하며 분산 비음성의 근거가 된다.</p>
+      <p>볼록집합과 Epigraph, Jensen 부등식, 초평면 분리정리(Hyperplane Separation Theorem), Support Function $\sigma_C(a)$, Lagrangian 쌍대성과 Slater 조건, Dual Norm, Hölder 부등식, SOCP 및 SDP 표준형을 정립합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Support Function의 볼록성·양의 동차성·준가법성 증명, Hölder 부등식 및 $L_p$–$L_q$ Dual Norm 등호 달성 벡터 구성, Slater 조건 하에서의 강한 쌍대성(Strong Duality) 구조를 증명합니다. 본 회차의 주제인 <strong>Jensen 부등식</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (볼록최적화):</strong> 불확실성 집합 $\mathcal{U}$의 Support Function $\sigma_{\mathcal{U}}(x) = \sup_{u \in \mathcal{U}} u^\top x$와 쌍대노름 $\|x\|_*$의 등가성은 무한 개의 강건 제약을 유한 차원 볼록제약(LP/SOCP)으로 바꾸는 핵심 정리입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">X=0,2 등확률이면 (E[X])²=1≤E[X²]=2. 오목 log에서는 반대 방향이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>양의 X에 대해 log(E[X])와 E[log(X)] 중 어느 것이 큰가?</p>
+      <details><summary>정답·풀이 확인</summary><p>log는 오목이므로 log(E[X])≥E[log(X)].</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[Jensen 부등식]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>x&lt;-c(0,2);
+p&lt;-c(.5,.5);
+c(lhs=sum(p*x)^2,rhs=sum(p*x^2))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> DCP(Disciplined Convex Programming) 규칙에 기반한 `CVXR` 모델링을 통해 SOCP/SDP 제약을 구현하고 Markowitz 평균-분산 효율적 투자선(Efficient Frontier)의 해석해와 수치해를 대조합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="166" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="166">메모 저장</button> <button type="button" data-copy="166">메모 복사</button> <span data-status="166" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson165">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson167">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson167" data-title="167. 일계조건과 볼록함수">
+  <div class="meta">WEEK 17 · LESSON 167 · 60분 · 볼록최적화 · STAGE VI · 볼록해석학 및 원뿔최적화 (Convex Analysis & Conic Optimization)</div>
+  <h2>167. 일계조건과 볼록함수</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>미분가능한 볼록함수는 f(y)≥f(x)+∇f(x)ᵀ(y-x)를 만족한다. 볼록 정의역에서 이 일계 부등식은 볼록성과 동치이다. 접평면은 전역 하한이다.</p>
+      <p>볼록집합과 Epigraph, Jensen 부등식, 초평면 분리정리(Hyperplane Separation Theorem), Support Function $\sigma_C(a)$, Lagrangian 쌍대성과 Slater 조건, Dual Norm, Hölder 부등식, SOCP 및 SDP 표준형을 정립합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Support Function의 볼록성·양의 동차성·준가법성 증명, Hölder 부등식 및 $L_p$–$L_q$ Dual Norm 등호 달성 벡터 구성, Slater 조건 하에서의 강한 쌍대성(Strong Duality) 구조를 증명합니다. 본 회차의 주제인 <strong>일계조건과 볼록함수</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (볼록최적화):</strong> 불확실성 집합 $\mathcal{U}$의 Support Function $\sigma_{\mathcal{U}}(x) = \sup_{u \in \mathcal{U}} u^\top x$와 쌍대노름 $\|x\|_*$의 등가성은 무한 개의 강건 제약을 유한 차원 볼록제약(LP/SOCP)으로 바꾸는 핵심 정리입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f=x², x=1이면 접선 2y-1; 차이 y²-(2y-1)=(y-1)²≥0.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>f=x²+2x의 x=0 접선은?</p>
+      <details><summary>정답·풀이 확인</summary><p>y에 대한 접선값 2y. 항상 f(y)≥2y이다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[일계조건과 볼록함수]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>y&lt;-seq(-2,3,.1);
+plot(y,y^2,type='l');
+lines(y,2*y-1,col=2)</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> DCP(Disciplined Convex Programming) 규칙에 기반한 `CVXR` 모델링을 통해 SOCP/SDP 제약을 구현하고 Markowitz 평균-분산 효율적 투자선(Efficient Frontier)의 해석해와 수치해를 대조합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="167" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="167">메모 저장</button> <button type="button" data-copy="167">메모 복사</button> <span data-status="167" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson166">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson168">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson168" data-title="168. Hessian과 볼록성">
+  <div class="meta">WEEK 17 · LESSON 168 · 60분 · 볼록최적화 · STAGE VI · 볼록해석학 및 원뿔최적화 (Convex Analysis & Conic Optimization)</div>
+  <h2>168. Hessian과 볼록성</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>열린 볼록 정의역에서 C² 함수는 모든 점의 Hessian이 PSD일 때 볼록이다. 모든 점에서 PD이면 엄격볼록이지만 그 역은 일반적으로 거짓이다.</p>
+      <p>볼록집합과 Epigraph, Jensen 부등식, 초평면 분리정리(Hyperplane Separation Theorem), Support Function $\sigma_C(a)$, Lagrangian 쌍대성과 Slater 조건, Dual Norm, Hölder 부등식, SOCP 및 SDP 표준형을 정립합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Support Function의 볼록성·양의 동차성·준가법성 증명, Hölder 부등식 및 $L_p$–$L_q$ Dual Norm 등호 달성 벡터 구성, Slater 조건 하에서의 강한 쌍대성(Strong Duality) 구조를 증명합니다. 본 회차의 주제인 <strong>Hessian과 볼록성</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (볼록최적화):</strong> 불확실성 집합 $\mathcal{U}$의 Support Function $\sigma_{\mathcal{U}}(x) = \sup_{u \in \mathcal{U}} u^\top x$와 쌍대노름 $\|x\|_*$의 등가성은 무한 개의 강건 제약을 유한 차원 볼록제약(LP/SOCP)으로 바꾸는 핵심 정리입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f=x²+xy+y²의 H=[[2,1],[1,2]] 고유값 3,1로 PD이다. f=x⁴는 엄격볼록이나 원점 Hessian=0이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>f=x²+4xy+y²는 볼록인가?</p>
+      <details><summary>정답·풀이 확인</summary><p>H=[[2,4],[4,2]] 고유값 6,-2이므로 비볼록.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[Hessian과 볼록성]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>H&lt;-matrix(c(2,1,1,2),2);
+eigen(H,symmetric=TRUE)$values</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> DCP(Disciplined Convex Programming) 규칙에 기반한 `CVXR` 모델링을 통해 SOCP/SDP 제약을 구현하고 Markowitz 평균-분산 효율적 투자선(Efficient Frontier)의 해석해와 수치해를 대조합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="168" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="168">메모 저장</button> <button type="button" data-copy="168">메모 복사</button> <span data-status="168" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson167">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson169">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson169" data-title="169. R 볼록성 실험 및 반례">
+  <div class="meta">WEEK 17 · LESSON 169 · 60분 · 볼록최적화 · STAGE VI · 볼록해석학 및 원뿔최적화 (Convex Analysis & Conic Optimization)</div>
+  <h2>169. R 볼록성 실험 및 반례</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 심화 트랙</span>
+    <span class="pill">📘 이론·증명 25분</span>
+    <span class="pill">✍️ 연습·심화문제 15분</span>
+    <span class="pill">💻 R 수치검증 20분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 이론 정리 (엄밀한 정의 · 증명 구조 · 최적화 연결)</h3>
+    <div class="theory-box">
+      <h4>1-1. 핵심 정의 및 성립조건</h4>
+      <p>유한 수치 실험은 볼록성의 반례를 발견할 수 있지만 보편적 증명은 아니다. 무작위 점쌍에서 Jensen gap을 확인하고 Hessian 또는 정의로 증명한다.</p>
+      <p>볼록집합과 Epigraph, Jensen 부등식, 초평면 분리정리(Hyperplane Separation Theorem), Support Function $\sigma_C(a)$, Lagrangian 쌍대성과 Slater 조건, Dual Norm, Hölder 부등식, SOCP 및 SDP 표준형을 정립합니다.</p>
+    </div>
+    <div class="proof-box">
+      <h4>1-2. 수리적 유도 · 증명 핵심 및 반례 분석</h4>
+      <p><strong>[수리적 증명 및 동치 조건 점검]</strong> Support Function의 볼록성·양의 동차성·준가법성 증명, Hölder 부등식 및 $L_p$–$L_q$ Dual Norm 등호 달성 벡터 구성, Slater 조건 하에서의 강한 쌍대성(Strong Duality) 구조를 증명합니다. 본 회차의 주제인 <strong>R 볼록성 실험 및 반례</strong>가 성립하기 위해서는 정의역의 폐포성·볼록성·정칙성 등 전제 가정이 충족되어야 하며, 어느 한 조건이라도 결여될 때 반례가 구성될 수 있음을 논리적으로 확인하십시오.</p>
+    </div>
+    <div class="note">
+      <strong>1-3. 수리최적화 및 강건최적화 연결 (볼록최적화):</strong> 불확실성 집합 $\mathcal{U}$의 Support Function $\sigma_{\mathcal{U}}(x) = \sup_{u \in \mathcal{U}} u^\top x$와 쌍대노름 $\|x\|_*$의 등가성은 무한 개의 강건 제약을 유한 차원 볼록제약(LP/SOCP)으로 바꾸는 핵심 정리입니다.
+    </div>
+    <h4>1-4. 핵심 공식 및 수치 모델 구조</h4>
+    <div class="formula">f=x⁴는 모든 점쌍에서 gap≥0; f=-x²는 서로 다른 점쌍에서 음의 gap이다.</div>
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 연습문제 및 상세 풀이 (기초 + 대학원 심화)</h3>
+    <div class="exercise">
+      <div class="ex-badge">문제 1 · 기초 개념 및 손계산 검증</div>
+      <p>무작위 점쌍 모두 통과하면 볼록성이 증명되는가?</p>
+      <details><summary>정답·풀이 확인</summary><p>아니다. 전체 정의역의 모든 점쌍을 다루는 증명이 필요하다.</p></details>
+    </div>
+    <div class="exercise-grad">
+      <div class="ex-badge-grad">문제 2 · 대학원 심화 (증명 · 반례 · 이론 확장)</div>
+      <p><strong>[R 볼록성 실험 및 반례]</strong>의 핵심 정리(또는 부등식·등식)가 유한차원 $\mathbb{R}^n$에서 성립하기 위한 필요조건과 충분조건을 구분하여 서술하고, 가정 중 하나를 제거했을 때 성립하지 않는 구체적인 반례(Counterexample)를 하나 구성하시오.</p>
+      <details>
+        <summary>심화 정답·증명 해설 확인</summary>
+        <p>① <strong>성립조건 분리:</strong> 기본 계산 공식은 정칙성(예: 연속성, 미분가능성, 양의 정부호성 또는 자격조건)을 충분조건으로 요구합니다. ② <strong>반례 구성 전략:</strong> 경계점 제외(개구간), 차원 축소/랭크 결손($\det=0$), 또는 비볼록 목적함수를 대입하면 정지점이나 상한이 최적해를 보장하지 못함을 보일 수 있습니다.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 코딩 실습 및 수치해석적 검증</h3>
+    <p>아래 R 코드를 실행하여 해석적 이론값과 수치 계산 결과를 대조하십시오. 대학원 연구 수준에서는 단순 실행을 넘어 <strong>경계 조건(Edge Case)과 수치적 안정성</strong>까지 함께 점검합니다.</p>
+    <pre><code>set.seed(42);
+x&lt;-runif(1000,-2,2);
+y&lt;-runif(1000,-2,2);
+t&lt;-runif(1000);
+gap&lt;-function(f)t*f(x)+(1-t)*f(y)-f(t*x+(1-t)*y);
+c(convex=min(gap(function(x)x^4)),nonconvex=min(gap(function(x)-x^2)))</code></pre>
+    <div class="code-guide">
+      <strong>대학원 수준의 코드 검증 및 확장 과제:</strong>
+      <ul>
+        <li><strong>수치적 정밀도 및 잔차 검증:</strong> DCP(Disciplined Convex Programming) 규칙에 기반한 `CVXR` 모델링을 통해 SOCP/SDP 제약을 구현하고 Markowitz 평균-분산 효율적 투자선(Efficient Frontier)의 해석해와 수치해를 대조합니다.</li>
+        <li><strong>경계 조건(Edge-case) 스트레스 테스트:</strong> 입력 파라미터(차원 $n$, 표본 크기, 허용오차 $\epsilon$ 또는 반경 $r$)를 극단값($0$에 근접하거나 매우 큰 값)으로 설정했을 때 알고리즘의 수렴성과 오차 거동을 기록하십시오.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="169" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="169">메모 저장</button> <button type="button" data-copy="169">메모 복사</button> <span data-status="169" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson168">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="#lesson170">다음 회차 →</a>
+  </div>
+</section><section class="lesson" id="lesson170" data-title="170. 주간 종합평가">
+  <div class="meta">WEEK 17 · LESSON 170 · 60분 · 볼록최적화 종합평가 · STAGE VI · 볼록해석학 및 원뿔최적화 (Convex Analysis & Conic Optimization)</div>
+  <h2>170. 주간 종합평가</h2>
+  <div>
+    <span class="pill pill-grad">🎓 대학원 자격시험 대비 종합평가</span>
+    <span class="pill">📘 이론·증명 35분</span>
+    <span class="pill">✍️ 종합 문제풀이</span>
+    <span class="pill">💻 R 통합 검증 15분</span>
+  </div>
+
+  <div class="cat-block" data-category="theory">
+    <h3>📘 1. 주간 이론 복습 및 대학원 수준 평가 기준</h3>
+    <div class="note">
+      이번 주(<strong>Week 17 · 볼록최적화</strong>)에 학습한 9개 회차의 정의, 정리의 가정(충분조건 vs 필요조건), 증명 구조를 백지에 복기한 뒤 아래 종합문제를 풀이하십시오.
+    </div>
+    <div class="proof-box">
+      <strong>단계 심화 체크포인트:</strong> Support Function의 볼록성·양의 동차성·준가법성 증명, Hölder 부등식 및 $L_p$–$L_q$ Dual Norm 등호 달성 벡터 구성, Slater 조건 하에서의 강한 쌍대성(Strong Duality) 구조를 증명합니다.
+    </div>
+    <p>정의·성립조건 25점, 계산·유도 35점, R 구현 25점, 해석 15점. 80점 이상을 다음 단계 진입의 권장 기준으로 한다. 이 점수는 자동 채점하지 않으며 실제 채점 후 학습 기록에 반영한다.</p>
+    
+  </div>
+
+  <div class="cat-block" data-category="practice">
+    <h3>✍️ 2. 주간 종합 연습문제 (회차별 인출 평가)</h3>
+    <div class="exercise"><p><strong>Lesson 161 · 볼록결합과 볼록집합</strong></p><p>정수집합 Z는 볼록인가?</p><details><summary>정답 및 해설</summary><p>아니다. 0과 1의 중점 .5가 포함되지 않는다.</p></details></div><div class="exercise"><p><strong>Lesson 162 · 볼록집합의 연산과 보존</strong></p><p>두 원판의 교집합은 항상 볼록인가?</p><details><summary>정답 및 해설</summary><p>예. 공집합도 볼록으로 정의한다.</p></details></div><div class="exercise"><p><strong>Lesson 163 · Convex Hull</strong></p><p>(1.5,1)은 위 hull에 속하는가?</p><details><summary>정답 및 해설</summary><p>아니다. x+y=2.5&gt;2.</p></details></div><div class="exercise"><p><strong>Lesson 164 · 볼록함수의 정의</strong></p><p>f=-x²는 볼록인가 오목인가?</p><details><summary>정답 및 해설</summary><p>오목. 볼록함수 x²에 -1을 곱하면 Jensen 부등호가 반대이다.</p></details></div><div class="exercise"><p><strong>Lesson 165 · Epigraph와 볼록성</strong></p><p>f=-x²의 epigraph가 비볼록임을 두 점으로 보여라.</p><details><summary>정답 및 해설</summary><p>(-1,-1),(1,-1)은 포함되나 중점 (0,-1)은 -1≥0이 거짓이라 제외된다.</p></details></div><div class="exercise"><p><strong>Lesson 166 · Jensen 부등식</strong></p><p>양의 X에 대해 log(E[X])와 E[log(X)] 중 어느 것이 큰가?</p><details><summary>정답 및 해설</summary><p>log는 오목이므로 log(E[X])≥E[log(X)].</p></details></div><div class="exercise"><p><strong>Lesson 167 · 일계조건과 볼록함수</strong></p><p>f=x²+2x의 x=0 접선은?</p><details><summary>정답 및 해설</summary><p>y에 대한 접선값 2y. 항상 f(y)≥2y이다.</p></details></div><div class="exercise"><p><strong>Lesson 168 · Hessian과 볼록성</strong></p><p>f=x²+4xy+y²는 볼록인가?</p><details><summary>정답 및 해설</summary><p>H=[[2,4],[4,2]] 고유값 6,-2이므로 비볼록.</p></details></div><div class="exercise"><p><strong>Lesson 169 · R 볼록성 실험 및 반례</strong></p><p>무작위 점쌍 모두 통과하면 볼록성이 증명되는가?</p><details><summary>정답 및 해설</summary><p>아니다. 전체 정의역의 모든 점쌍을 다루는 증명이 필요하다.</p></details></div>
+  </div>
+
+  <div class="cat-block" data-category="coding">
+    <h3>💻 3. R 통합 코딩 검증</h3>
+    <p>이번 주 마지막 실습을 빈 스크립트에서 재구현하고 입력값을 하나 바꾸어 결과가 변하는 이유를 설명한다.</p><details><summary>참고 코드</summary><pre><code>set.seed(42);
+x&lt;-runif(1000,-2,2);
+y&lt;-runif(1000,-2,2);
+t&lt;-runif(1000);
+gap&lt;-function(f)t*f(x)+(1-t)*f(y)-f(t*x+(1-t)*y);
+c(convex=min(gap(function(x)x^4)),nonconvex=min(gap(function(x)-x^2)))</code></pre></details>
+  </div>
+
+  <details class="study-notes"><summary>개인 학습 메모</summary><textarea data-note="170" placeholder="풀이, 코드 실행 결과, 오답 및 질문을 기록하세요."></textarea><p><button type="button" data-save="170">메모 저장</button> <button type="button" data-copy="170">메모 복사</button> <span data-status="170" class="meta"></span></p></details>
+  <div class="lesson-footer">
+    <a href="#lesson169">← 이전 회차</a> · <a href="#week-top">주차 목차로 이동</a> · <a href="index.html">전체 24주 메인</a> · <a href="week18.html">다음 주차 (Week 18) →</a>
+  </div>
+</section>
+  </main>
+</div>
+
+<footer>수학·R·강건최적화 통합 교재 · Week 17 (볼록최적화) · Graduate Prep Edition</footer>
+
+<script>
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();
+    if(!document.execCommand('copy'))throw Error('copy failed');a.remove()
+  }
+}
+document.querySelectorAll('pre').forEach(p=>{
+  const bar=document.createElement('div');bar.className='codebar';
+  const b=document.createElement('button');b.textContent='R 코드 복사';
+  b.onclick=async()=>{try{await copyText(p.innerText);b.textContent='복사 완료'}catch(e){b.textContent='직접 선택하여 복사'}};
+  bar.append(b);p.before(bar)
+});
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('.cat-block').forEach(blk=>{
+      if(f==='all' || blk.dataset.category===f) blk.classList.remove('hidden-cat');
+      else blk.classList.add('hidden-cat');
+    });
+  };
+});
+document.querySelectorAll('[data-note]').forEach(t=>{
+  const n=t.dataset.note,key='math-r-course-lesson-'+n;
+  const status=document.querySelector('[data-status="'+n+'"]');
+  try{t.value=localStorage.getItem(key)||''}catch(e){}
+  document.querySelector('[data-save="'+n+'"]').onclick=()=>{try{localStorage.setItem(key,t.value);status.textContent='저장됨'}catch(e){status.textContent='저장 불가: 직접 복사하세요'}};
+  document.querySelector('[data-copy="'+n+'"]').onclick=async()=>{try{await copyText(t.value);status.textContent='복사 완료'}catch(e){status.textContent='직접 복사하세요'}};
+});
+
+</script>
+</body>
+</html>
